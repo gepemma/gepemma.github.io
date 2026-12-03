@@ -1,0 +1,1975 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LógicaDomo: Desafios de Raciocínio Lógico — IFPA Santarém & Clube de Matemática</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ifpa-green: #10b981;
+      --ifpa-green-dark: #065f46;
+      --ifpa-red: #ef4444;
+      --gold-accent: #f59e0b;
+      --bg-dark: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fundo animado com malha lógica */
+    #bg-logic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Efeitos de vidro fosco e bordas olímpicas */
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-game {
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -3px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .option-btn {
+      transition: all 0.2s ease;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      background: rgba(9, 13, 22, 0.78);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.16);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      border-color: #22c55e !important;
+      background: rgba(22, 163, 74, 0.32) !important;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.4);
+    }
+
+    .option-btn.wrong {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.32) !important;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Animações */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.75); }
+    }
+
+    .pulse-ifpa {
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    /* Badges das marcas institucionais */
+    .logo-badge {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border: 2px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .logo-badge svg {
+      height: 100%;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Definições reutilizáveis das Logos Institucionais (SVG inline idênticas às aprovadas) -->
+  <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;">
+    <defs>
+      <!-- LOGO 1: INSTITUTO FEDERAL Pará - Campus Santarém -->
+      <symbol id="brand-ifpa-stm" viewBox="0 0 180 225">
+        <rect x="0" y="0" width="180" height="225" rx="14" fill="#ffffff" />
+        <!-- Grade 3x4 do símbolo do Instituto Federal -->
+        <g transform="translate(56, 10)">
+          <!-- Linha 1: Círculo Vermelho + 2 Quadrados Verdes -->
+          <circle cx="10" cy="10" r="10" fill="#c83232" />
+          <rect x="24" y="0" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+          <rect x="48" y="0" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+
+          <!-- Linha 2: 2 Quadrados Verdes -->
+          <rect x="0" y="24" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+          <rect x="24" y="24" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+
+          <!-- Linha 3: 3 Quadrados Verdes -->
+          <rect x="0" y="48" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+          <rect x="24" y="48" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+          <rect x="48" y="48" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+
+          <!-- Linha 4: 2 Quadrados Verdes -->
+          <rect x="0" y="72" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+          <rect x="24" y="72" width="20" height="20" rx="2.5" fill="#2e8b3c" />
+        </g>
+
+        <!-- Tipografia Institucional -->
+        <text x="90" y="124" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="0.5" fill="#1E293B">
+          INSTITUTO
+        </text>
+        <text x="90" y="146" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="0.5" fill="#1E293B">
+          FEDERAL
+        </text>
+        <text x="90" y="167" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="18" fill="#334155">
+          Pará
+        </text>
+
+        <!-- Linha divisória verde -->
+        <line x1="14" y1="178" x2="166" y2="178" stroke="#2e8b3c" stroke-width="2.2" />
+
+        <!-- Campus Santarém -->
+        <text x="90" y="196" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="15.5" fill="#334155">
+          Campus
+        </text>
+        <text x="90" y="216" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" fill="#1E293B">
+          Santarém
+        </text>
+      </symbol>
+
+      <!-- LOGO 2: CLUBE DE MATEMÁTICA -->
+      <symbol id="brand-clube-mat" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="118" fill="#ffffff" />
+
+        <!-- Anéis externos e arcos vermelhos estilo transferidor/mira geométrica -->
+        <g fill="none" stroke-linecap="round">
+          <path d="M 120 12 A 108 108 0 1 0 175 213" stroke="#0b6b2b" stroke-width="3" />
+          <path d="M 124 12 A 108 108 0 0 1 174 26" stroke="#c81d25" stroke-width="3.2" />
+          <path d="M 205 53 A 108 108 0 0 1 205 187" stroke="#c81d25" stroke-width="3.2" />
+          <path d="M 172 214 A 108 108 0 0 1 124 228" stroke="#c81d25" stroke-width="3.2" />
+          <path d="M 38 190 A 108 108 0 0 1 14 126" stroke="#c81d25" stroke-width="3.2" />
+
+          <!-- Marcas de mira ortogonais e diagonais -->
+          <line x1="120" y1="4" x2="120" y2="18" stroke="#0b6b2b" stroke-width="3" />
+          <line x1="120" y1="222" x2="120" y2="236" stroke="#0b6b2b" stroke-width="3" />
+          <line x1="4" y1="120" x2="18" y2="120" stroke="#0b6b2b" stroke-width="3" />
+          <line x1="222" y1="120" x2="236" y2="120" stroke="#0b6b2b" stroke-width="3" />
+          <line x1="38" y1="38" x2="48" y2="48" stroke="#0b6b2b" stroke-width="2.5" />
+          <line x1="38" y1="202" x2="48" y2="192" stroke="#0b6b2b" stroke-width="2.5" />
+        </g>
+
+        <!-- Grande "C" envolvente em verde institucional -->
+        <path
+          d="M 170 43 A 92 92 0 1 0 170 197 L 156 181 A 71 71 0 1 1 156 59 Z"
+          fill="#0b6b2b"
+        />
+
+        <!-- Letras "U", "B", "E" estilizadas atrás da estrutura do Domo -->
+        <g fill="#0b6b2b">
+          <path d="M 88 86 L 97 86 L 97 136 C 97 151 106 159 118 159 C 130 159 139 151 139 136 L 139 86 L 148 86 L 148 137 C 148 158 135 169 118 169 C 101 169 88 158 88 137 Z" opacity="0.22" />
+          <path d="M 112 72 L 137 72 C 151 72 158 79 158 89 C 158 97 153 102 146 105 C 155 107 161 114 161 124 C 161 137 151 144 136 144 L 112 144 Z M 123 82 L 123 101 L 135 101 C 142 101 146 97 146 91 C 146 85 142 82 135 82 Z M 123 110 L 123 134 L 136 134 C 144 134 149 130 149 122 C 149 114 144 110 136 110 Z" />
+          <path d="M 127 114 L 141 114 L 141 118 L 131 118 L 131 122 L 139 122 L 139 126 L 131 126 L 131 130 L 141 130 L 141 134 L 127 134 Z" fill="#ffffff" />
+        </g>
+
+        <!-- Torres verdes no topo do Domo -->
+        <rect x="74" y="57" width="16" height="28" rx="3" fill="#0b6b2b" />
+        <rect x="152" y="64" width="14" height="24" rx="3" fill="#0b6b2b" />
+
+        <!-- Cúpula Lanterna no ápice -->
+        <g stroke="#0b6b2b" stroke-width="2" fill="#A7F3D0">
+          <polygon points="94,61 120,54 146,61 146,66 120,60 94,66" fill="#ffffff" />
+          <rect x="102" y="62" width="36" height="7" fill="#6EE7B7" />
+        </g>
+
+        <!-- Facetas translúcidas do Domo Geodésico -->
+        <g fill="rgba(226, 232, 240, 0.45)" stroke="#0b6b2b" stroke-width="2.1" stroke-linejoin="round">
+          <polygon points="84,180 172,180 172,135 166,90 120,69 95,96 84,135" fill="rgba(241, 245, 249, 0.35)" />
+          <polyline points="120,69 112,96 144,94 120,69" fill="none" />
+          <polyline points="95,96 112,96 128,118 144,94 166,90" fill="none" />
+          <polyline points="84,135 112,96 128,118 154,122 172,135" fill="none" />
+          <polyline points="84,135 128,118 130,152 154,122 172,135" fill="none" />
+          <polyline points="84,180 130,152 172,180" fill="none" />
+          <polyline points="84,135 130,152 172,135" fill="none" />
+          <line x1="130" y1="152" x2="130" y2="180" />
+          <line x1="154" y1="122" x2="172" y2="180" />
+        </g>
+
+        <!-- Pórtico de Entrada Esquerdo + Porta de Madeira Marrom -->
+        <g stroke="#0b6b2b" stroke-width="2" stroke-linejoin="round">
+          <polygon points="43,138 56,106 95,96 84,135 84,180 57,175 43,164" fill="#F1F5F9" />
+          <line x1="43" y1="138" x2="57" y2="175" />
+          <line x1="56" y1="106" x2="57" y2="175" />
+
+          <polygon points="62,109 82,107 82,179 62,175" fill="#B45309" stroke="#78350F" stroke-width="1.8" />
+          <line x1="69" y1="108" x2="69" y2="176" stroke="#78350F" stroke-width="1.2" />
+          <line x1="76" y1="108" x2="76" y2="177" stroke="#78350F" stroke-width="1.2" />
+          <line x1="62" y1="130" x2="82" y2="130" stroke="#78350F" stroke-width="1.2" />
+          <line x1="62" y1="153" x2="82" y2="154" stroke="#78350F" stroke-width="1.2" />
+          <circle cx="66" cy="143" r="1.8" fill="#0F172A" stroke="none" />
+          <line x1="66" y1="143" x2="71" y2="143" stroke="#0F172A" stroke-width="1.8" />
+        </g>
+
+        <!-- Barra verde de base -->
+        <rect x="75" y="185" width="76" height="6" rx="2" fill="#0b6b2b" />
+
+        <!-- Texto Vertical "MATEMÁTICA" à direita -->
+        <g transform="translate(193, 120) rotate(90)">
+          <text
+            x="0"
+            y="0"
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-family="Inter, Arial Black, sans-serif"
+            font-weight="900"
+            font-size="25"
+            letter-spacing="1.2"
+            fill="#0b6b2b"
+          >
+            MATEMÁTICA
+          </text>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Fundo animado de malha lógica -->
+  <canvas id="bg-logic-canvas"></canvas>
+
+  <!-- Cabeçalho Institucional Fixo -->
+  <header class="relative z-10 w-full border-b border-emerald-500/30 bg-slate-950/90 backdrop-blur-md px-3 py-2 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca Esquerda: IFPA Campus Santarém -->
+      <div class="flex items-center gap-2.5">
+        <div class="logo-badge h-12 sm:h-14 px-1.5" title="Instituto Federal do Pará - Campus Santarém">
+          <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="Logo IFPA Campus Santarém">
+            <use href="#brand-ifpa-stm"></use>
+          </svg>
+        </div>
+        <div class="hidden md:block">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Instituto Federal do Pará</p>
+          <p class="text-[11px] text-slate-300">Campus Santarém • Treinamento Olímpico & EM</p>
+        </div>
+      </div>
+
+      <!-- Título Central -->
+      <div class="flex items-center gap-2 text-center">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 via-white to-amber-300 bg-clip-text text-transparent">
+          LógicaDomo: Raciocínio Lógico
+        </h1>
+      </div>
+
+      <!-- Marca Direita: Clube de Matemática + Som -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="btn-sound-toggle"
+          onclick="toggleSound()"
+          title="Ativar/Desativar Efeitos Sonoros"
+          class="p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-400 transition cursor-pointer"
+        >
+          <span id="sound-icon" class="text-base">🔊</span>
+        </button>
+
+        <div class="logo-badge h-12 sm:h-14 rounded-full p-1" title="Clube de Matemática - IFPA Santarém">
+          <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Logo Clube de Matemática">
+            <use href="#brand-clube-mat"></use>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5">
+    <!-- =========================================================
+         TELA 1: INÍCIO / LABORATÓRIO DE ESTRATÉGIA OLÍMPICA
+         ========================================================= -->
+    <section id="screen-start" class="w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-8 text-center">
+      <!-- Selos Institucionais em Destaque -->
+      <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-9 mb-5">
+        <div class="logo-badge h-28 sm:h-32 px-2.5 animate-float">
+          <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="Instituto Federal do Pará - Campus Santarém">
+            <use href="#brand-ifpa-stm"></use>
+          </svg>
+        </div>
+
+        <div class="h-16 w-[2px] bg-gradient-to-b from-transparent via-emerald-500 to-transparent hidden sm:block"></div>
+
+        <div class="logo-badge h-28 sm:h-32 rounded-full p-1.5 animate-float" style="animation-delay: 0.6s;">
+          <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Clube de Matemática">
+            <use href="#brand-clube-mat"></use>
+          </svg>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold mb-3">
+        <span>🧠 Laboratório de Estratégia & Raciocínio Olímpico • OBMEP / EM</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight mb-3">
+        Ative o Núcleo do <span class="text-emerald-400">LógicaDomo</span>!
+      </h2>
+
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+        Desafie sua mente com problemas clássicos de <strong>contagem combinatória, pior cenário, dedução lógica e padrões visuais</strong>. Cada partida gera novos cenários aleatórios!
+      </p>
+
+      <!-- Cards dos 5 Módulos Lógicos -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6 text-left">
+        <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Fase 1</span>
+          <span class="text-xs text-slate-200 font-semibold">Malhas: Retângulos & Quadrados</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Fase 2</span>
+          <span class="text-xs text-slate-200 font-semibold">Triângulos Subdivididos</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/80">
+          <span class="text-xs font-bold text-amber-400 block">Fase 3</span>
+          <span class="text-xs text-slate-200 font-semibold">Casa dos Pombos (Pior Caso)</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/85 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Fase 4</span>
+          <span class="text-xs text-slate-200 font-semibold">Verdades & Mentiras</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-slate-900/85 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Fase 5</span>
+          <span class="text-xs text-slate-200 font-semibold">Sequências & Palitos</span>
+        </div>
+      </div>
+
+      <!-- Nome do Jogador + Botão Iniciar -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
+        <input
+          id="player-name-input"
+          type="text"
+          maxlength="28"
+          placeholder="Seu nome ou equipe (opcional)"
+          class="w-full sm:w-64 px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-600 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-400"
+        />
+        <button
+          onclick="startGame()"
+          class="btn-game pulse-ifpa w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-base tracking-wide cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>INICIAR DESAFIO</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 2: ÁREA PRINCIPAL DO JOGO
+         ========================================================= -->
+    <section id="screen-game" class="hidden w-full max-w-7xl flex flex-col gap-3">
+      <!-- Barra Superior de Status (HUD) -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Fase e Progresso -->
+        <div class="flex items-center gap-3">
+          <span id="hud-phase-badge" class="px-3 py-1 rounded-xl bg-emerald-600/30 border border-emerald-400/50 text-emerald-300 font-extrabold text-xs sm:text-sm">
+            FASE 1 / 5
+          </span>
+          <span id="hud-topic-name" class="text-xs sm:text-sm font-bold text-white">
+            Contagem Combinatória em Malhas
+          </span>
+        </div>
+
+        <!-- Métricas Centrais: Escudos, Combo, Cronômetro, Pontos -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <!-- Escudos Lógicos -->
+          <div class="flex items-center gap-1" title="Escudos Lógicos Restantes">
+            <span class="text-xs text-slate-400 mr-1 hidden sm:inline">Escudos:</span>
+            <span id="hud-lives" class="text-base sm:text-lg tracking-widest">🛡️🛡️🛡️</span>
+          </div>
+
+          <!-- Combo -->
+          <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-amber-500/40 flex items-center gap-1.5">
+            <span class="text-amber-400 text-xs font-bold">COMBO</span>
+            <span id="hud-combo" class="font-mono-math text-sm font-extrabold text-amber-300">x1</span>
+          </div>
+
+          <!-- Tempo -->
+          <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-sky-500/40 flex items-center gap-1.5">
+            <span class="text-sky-400 text-xs">⏱️</span>
+            <span id="hud-timer" class="font-mono-math text-sm font-bold text-sky-300">00:00</span>
+          </div>
+
+          <!-- Pontuação -->
+          <div class="px-3 py-1 rounded-xl bg-emerald-950/90 border border-emerald-500/50 flex items-center gap-1.5">
+            <span class="text-emerald-400 text-xs font-bold">PTS</span>
+            <span id="hud-score" class="font-mono-math text-sm sm:text-base font-black text-emerald-300">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Principal: Esquerda (Simulador Visual + Núcleo Lógico) | Direita (Enunciado e Alternativas) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <!-- Coluna Esquerda: Canvas Interativo + Progresso do Núcleo Lógico -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <!-- Canvas Principal do Enigma -->
+          <div id="logic-canvas-wrapper" class="glass-panel rounded-3xl p-3 flex flex-col relative">
+            <div class="flex items-center justify-between px-2 pb-2 gap-2">
+              <span id="canvas-caption" class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Simulador Visual Interativo (passe o mouse sobre a malha)
+              </span>
+              <button
+                id="btn-hint"
+                onclick="activateHint()"
+                class="btn-game px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <span>💡 Dica Visual</span>
+                <span class="text-[10px] opacity-80">(-40 pts)</span>
+              </button>
+            </div>
+
+            <div class="relative w-full h-64 sm:h-80 md:h-[345px] rounded-2xl bg-slate-950/95 border border-slate-800 overflow-hidden">
+              <canvas id="logic-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+            </div>
+          </div>
+
+          <!-- Painel Inferior: Núcleo Lógico Animado em Tempo Real -->
+          <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-24 h-16 sm:w-28 sm:h-20 rounded-xl bg-slate-950/95 border border-emerald-500/30 overflow-hidden shrink-0">
+                <canvas id="core-mini-canvas" class="w-full h-full block"></canvas>
+              </div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wide">
+                  Núcleo Lógico do Clube
+                </h3>
+                <p id="core-status-text" class="text-xs text-slate-300 mt-0.5">
+                  0 de 5 nós sinápticos ativados.
+                </p>
+                <div class="flex gap-1.5 mt-2" id="core-steps-dots">
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-2 pr-2 opacity-90">
+              <span class="text-[11px] text-slate-400 text-right leading-tight">
+                Clube de Matemática<br />
+                <strong class="text-emerald-400">IFPA Santarém</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Desafio, Alternativas e Resolução Passo a Passo -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <!-- Tag da Questão -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span id="question-tag" class="px-2.5 py-1 rounded-lg bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-bold">
+                Enigma #1
+              </span>
+              <span id="question-formula-badge" class="font-mono-math text-xs text-amber-300/90">
+                Nível OBMEP / EM
+              </span>
+            </div>
+
+            <!-- Enunciado -->
+            <p id="question-text" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium mb-4">
+              Carregando desafio lógico...
+            </p>
+
+            <!-- Dica textual exibida quando ativada -->
+            <div id="hint-box" class="hidden mb-4 p-3 rounded-2xl bg-amber-950/65 border border-amber-400/50 text-amber-200 text-xs leading-relaxed">
+              <strong class="text-amber-300">💡 Estratégia Visual Ativada:</strong>
+              <span id="hint-text"></span>
+            </div>
+
+            <!-- Alternativas (A, B, C, D) -->
+            <div id="options-container" class="flex flex-col gap-2.5">
+              <!-- Botões gerados dinamicamente -->
+            </div>
+          </div>
+
+          <!-- Caixa de Feedback Educativo & Botão Próxima Fase -->
+          <div id="feedback-panel" class="hidden mt-4 pt-3 border-t border-slate-700/80">
+            <div id="feedback-box" class="p-3 rounded-2xl text-xs sm:text-sm leading-relaxed mb-3">
+              <!-- Conteúdo da resolução -->
+            </div>
+            <button
+              id="btn-next-phase"
+              onclick="nextPhase()"
+              class="btn-game w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>AVANÇAR PARA PRÓXIMA FASE</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 3: CERTIFICADO & RELATÓRIO DE DESEMPENHO OLÍMPICO
+         ========================================================= -->
+    <section id="screen-result" class="hidden w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+      <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+      <div class="relative z-10">
+        <!-- Cabeçalho com Logos -->
+        <div class="flex items-center justify-center gap-5 sm:gap-8 mb-4">
+          <div class="logo-badge h-20 sm:h-24 px-2">
+            <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="IFPA Campus Santarém">
+              <use href="#brand-ifpa-stm"></use>
+            </svg>
+          </div>
+          <div class="logo-badge h-20 sm:h-24 rounded-full p-1.5">
+            <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Clube de Matemática">
+              <use href="#brand-clube-mat"></use>
+            </svg>
+          </div>
+        </div>
+
+        <span id="result-status-pill" class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+          Certificado de Raciocínio Lógico
+        </span>
+
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white mb-1">
+          Excelente Desempenho!
+        </h2>
+        <p id="result-subtitle" class="text-sm text-slate-300 mb-5">
+          Você concluiu o circuito de desafios lógicos do Clube de Matemática!
+        </p>
+
+        <!-- Visualização Final do Núcleo Lógico + Métricas -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-6">
+          <div class="md:col-span-5 h-48 rounded-2xl bg-slate-950/95 border border-emerald-500/40 overflow-hidden">
+            <canvas id="core-final-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 gap-3 text-left">
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Pontuação Total</span>
+              <span id="res-score" class="font-mono-math text-2xl font-black text-emerald-400">0</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Medalha Olímpica</span>
+              <span id="res-medal" class="text-base sm:text-lg font-extrabold text-amber-300">🥇 Ouro</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Tempo Total</span>
+              <span id="res-time" class="font-mono-math text-lg font-bold text-sky-300">00:00</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Precisão Lógica</span>
+              <span id="res-accuracy" class="font-mono-math text-lg font-bold text-white">5 / 5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnóstico por Habilidade Lógica -->
+        <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl p-4 mb-6 text-left">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-3">
+            Relatório por Habilidade de Raciocínio Lógico
+          </h3>
+          <div id="result-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <!-- Itens preenchidos via JS -->
+          </div>
+        </div>
+
+        <!-- Botão Jogar Novamente -->
+        <button
+          onclick="startGame()"
+          class="btn-game pulse-ifpa px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-base tracking-wide cursor-pointer inline-flex items-center gap-2"
+        >
+          <span>🔄 NOVOS DESAFIOS (VALORES SORTEADOS)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="relative z-10 text-center py-2 px-4 text-[11px] text-slate-400">
+    LógicaDomo • Plataforma Interativa de Raciocínio Lógico e Olimpíadas — IFPA Campus Santarém & Clube de Matemática
+  </footer>
+
+  <script>
+    /* ============================================================================
+       1. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+       ============================================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        initAudio();
+        playTone(587.33, 0.08, 'sine', 0.12);
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignora bloqueios de autoplay
+      }
+    }
+
+    const sfx = {
+      click: () => playTone(480, 0.06, 'triangle', 0.1),
+      hint: () => {
+        playTone(659.25, 0.12, 'sine', 0.12, 0);
+        playTone(987.77, 0.18, 'sine', 0.12, 0.09);
+      },
+      correct: (combo) => {
+        const base = 523.25 + Math.min(combo, 5) * 45;
+        playTone(base, 0.13, 'triangle', 0.16, 0);
+        playTone(base * 1.25, 0.13, 'triangle', 0.16, 0.09);
+        playTone(base * 1.5, 0.28, 'sine', 0.18, 0.18);
+      },
+      wrong: () => {
+        playTone(210, 0.18, 'sawtooth', 0.14, 0);
+        playTone(165, 0.28, 'sawtooth', 0.14, 0.14);
+      },
+      victory: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => playTone(n, 0.25, 'triangle', 0.16, i * 0.11));
+      }
+    };
+
+    /* ============================================================================
+       2. ANIMAÇÃO DE FUNDO (MALHA LÓGICA & SINAPSES)
+       ============================================================================ */
+    const bgCanvas = document.getElementById('bg-logic-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgNodes = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      bgNodes = [];
+      const count = Math.min(44, Math.floor((bgCanvas.width * bgCanvas.height) / 27000));
+      for (let i = 0; i < count; i++) {
+        bgNodes.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          vx: (Math.random() - 0.5) * 0.42,
+          vy: (Math.random() - 0.5) * 0.42,
+          r: Math.random() * 2 + 1.5
+        });
+      }
+    }
+
+    function animateBgLogic() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Grade quadriculada sutil
+      bgCtx.strokeStyle = 'rgba(16, 185, 129, 0.055)';
+      bgCtx.lineWidth = 1;
+      const step = 44;
+      for (let x = 0; x < bgCanvas.width; x += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, bgCanvas.height);
+        bgCtx.stroke();
+      }
+      for (let y = 0; y < bgCanvas.height; y += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(bgCanvas.width, y);
+        bgCtx.stroke();
+      }
+
+      // Conexões dinâmicas
+      for (let i = 0; i < bgNodes.length; i++) {
+        const a = bgNodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > bgCanvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > bgCanvas.height) a.vy *= -1;
+
+        for (let j = i + 1; j < bgNodes.length; j++) {
+          const b = bgNodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 170) {
+            const alpha = (1 - dist / 170) * 0.2;
+            bgCtx.strokeStyle = `rgba(16, 185, 129, ${alpha})`;
+            bgCtx.beginPath();
+            bgCtx.moveTo(a.x, a.y);
+            bgCtx.lineTo(b.x, b.y);
+            bgCtx.stroke();
+          }
+        }
+
+        bgCtx.fillStyle =
+          i % 6 === 0
+            ? 'rgba(239, 68, 68, 0.55)'
+            : i % 5 === 0
+            ? 'rgba(245, 158, 11, 0.5)'
+            : 'rgba(16, 185, 129, 0.45)';
+        bgCtx.beginPath();
+        bgCtx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      requestAnimationFrame(animateBgLogic);
+    }
+
+    /* ============================================================================
+       3. GERADOR PARAMÉTRICO DAS 5 FASES DE RACIOCÍNIO LÓGICO
+       ============================================================================ */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Estado do mouse sobre o canvas principal para interatividade
+    const pointerState = { x: -1000, y: -1000, inside: false };
+
+    function generatePhases() {
+      // -------------------------------------------------------------------------
+      // FASE 1: Contagem Combinatória em Malhas (Retângulos ou Quadrados)
+      // -------------------------------------------------------------------------
+      const grids = [
+        { rows: 3, cols: 4 },
+        { rows: 3, cols: 5 },
+        { rows: 4, cols: 5 },
+        { rows: 4, cols: 6 }
+      ];
+      const g1 = grids[Math.floor(Math.random() * grids.length)];
+      const askSquares = Math.random() < 0.35; // 65% total de retângulos, 35% total de quadrados
+
+      const totalRectangles = ((g1.rows * (g1.rows + 1)) / 2) * ((g1.cols * (g1.cols + 1)) / 2);
+      let totalSquares = 0;
+      for (let k = 0; k < Math.min(g1.rows, g1.cols); k++) {
+        totalSquares += (g1.rows - k) * (g1.cols - k);
+      }
+
+      const unitCells = g1.rows * g1.cols;
+      const phase1Correct = askSquares ? totalSquares : totalRectangles;
+      const phase1Options = askSquares
+        ? shuffleArray([
+            `${totalSquares} quadrados`,
+            `${unitCells} quadrados`,
+            `${totalRectangles} quadrados`,
+            `${totalSquares + g1.cols} quadrados`
+          ])
+        : shuffleArray([
+            `${totalRectangles} retângulos`,
+            `${unitCells} retângulos`,
+            `${totalSquares} retângulos`,
+            `${(g1.rows + 1) * (g1.cols + 1)} retângulos`
+          ]);
+
+      const phase1 = {
+        id: 1,
+        topic: 'Contagem Combinatória em Malhas',
+        caption: 'Passe o mouse sobre a malha para explorar regiões ou ative a Dica Visual',
+        formulaTag: askSquares ? '∑ (m-k)(n-k)' : 'C(m+1, 2) · C(n+1, 2)',
+        question: askSquares
+          ? `Observe o retângulo quadriculado ${g1.rows} × ${g1.cols} (${g1.rows} linhas por ${g1.cols} colunas). Contando todos os tamanhos possíveis (1×1, 2×2, 3×3...), qual é o número TOTAL de quadrados que podem ser formados seguindo as linhas da grade?`
+          : `Observe o retângulo quadriculado ${g1.rows} × ${g1.cols} (${g1.rows} linhas por ${g1.cols} colunas). Lembre-se de que todo quadrado também é um retângulo! Qual é o número TOTAL de retângulos que podem ser formados sobre as linhas dessa malha?`,
+        hint: askSquares
+          ? `Conte por tamanho: há ${g1.rows}×${g1.cols} = ${unitCells} quadrados 1×1, mais ${g1.rows - 1}×${g1.cols - 1} = ${(g1.rows - 1) * (g1.cols - 1)} quadrados 2×2, e assim por diante!`
+          : `Para formar um retângulo, precisamos escolher 2 linhas horizontais dentre ${g1.rows + 1} e 2 linhas verticais dentre ${g1.cols + 1}: C(${g1.rows + 1}, 2) × C(${g1.cols + 1}, 2) = ${(g1.rows * (g1.rows + 1)) / 2} × ${(g1.cols * (g1.cols + 1)) / 2}.`,
+        explanation: askSquares
+          ? `Somando os quadrados de cada dimensão: (${g1.rows}×${g1.cols}) + (${g1.rows - 1}×${g1.cols - 1}) + (${g1.rows - 2}×${g1.cols - 2})${g1.rows === 4 ? ` + (1×${g1.cols - 3})` : ''} = ${totalSquares} quadrados no total.`
+          : `A malha ${g1.rows}×${g1.cols} possui ${g1.rows + 1} linhas horizontais e ${g1.cols + 1} linhas verticais. Escolhendo 2 horizontais e 2 verticais: [${g1.rows}×${g1.rows + 1}/2] × [${g1.cols}×${g1.cols + 1}/2] = ${(g1.rows * (g1.rows + 1)) / 2} × ${(g1.cols * (g1.cols + 1)) / 2} = ${totalRectangles} retângulos!`,
+        correctAnswer: `${phase1Correct} ${askSquares ? 'quadrados' : 'retângulos'}`,
+        options: phase1Options,
+        draw: (ctx, w, h, t, showHint, showSol) => {
+          const padX = Math.max(48, w * 0.14);
+          const padY = Math.max(40, h * 0.16);
+          const gridW = w - padX * 2;
+          const gridH = h - padY * 2;
+          const cellW = gridW / g1.cols;
+          const cellH = gridH / g1.rows;
+          const startX = padX;
+          const startY = padY;
+
+          // Animação automática de exemplos de retângulos/quadrados (ou na dica)
+          const cycle = Math.floor(t * 1.15);
+          let demoR1 = 0, demoR2 = 1, demoC1 = 0, demoC2 = 2;
+
+          if (askSquares) {
+            const size = (cycle % Math.min(g1.rows, g1.cols)) + 1;
+            demoR1 = cycle % (g1.rows - size + 1);
+            demoC1 = (cycle * 2) % (g1.cols - size + 1);
+            demoR2 = demoR1 + size;
+            demoC2 = demoC1 + size;
+          } else {
+            const hSpan = (cycle % g1.rows) + 1;
+            const wSpan = ((cycle + 1) % g1.cols) + 1;
+            demoR1 = cycle % (g1.rows - hSpan + 1);
+            demoC1 = (cycle * 2) % (g1.cols - wSpan + 1);
+            demoR2 = demoR1 + hSpan;
+            demoC2 = demoC1 + wSpan;
+          }
+
+          // Se o mouse estiver dentro da grade, destaca a região até o cursor
+          let hoverActive = false;
+          if (
+            pointerState.inside &&
+            pointerState.x >= startX &&
+            pointerState.x <= startX + gridW &&
+            pointerState.y >= startY &&
+            pointerState.y <= startY + gridH
+          ) {
+            const hc = Math.min(g1.cols - 1, Math.floor((pointerState.x - startX) / cellW));
+            const hr = Math.min(g1.rows - 1, Math.floor((pointerState.y - startY) / cellH));
+            demoR1 = 0;
+            demoC1 = 0;
+            demoR2 = hr + 1;
+            demoC2 = hc + 1;
+            hoverActive = true;
+          }
+
+          // Fundo da malha
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(startX, startY, gridW, gridH);
+
+          // Destaque animado do sub-retângulo/quadrado
+          if (showHint || showSol || hoverActive || t > 0.3) {
+            ctx.fillStyle = hoverActive
+              ? 'rgba(245, 158, 11, 0.30)'
+              : showHint || showSol
+              ? 'rgba(16, 185, 129, 0.28)'
+              : 'rgba(16, 185, 129, 0.16)';
+            ctx.fillRect(
+              startX + demoC1 * cellW,
+              startY + demoR1 * cellH,
+              (demoC2 - demoC1) * cellW,
+              (demoR2 - demoR1) * cellH
+            );
+          }
+
+          // Linhas da grade
+          for (let r = 0; r <= g1.rows; r++) {
+            const y = startY + r * cellH;
+            const isSelectedLine = (showHint || showSol) && !askSquares && (r === demoR1 || r === demoR2);
+            ctx.strokeStyle = isSelectedLine ? '#f59e0b' : 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = isSelectedLine ? 3 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(startX, y);
+            ctx.lineTo(startX + gridW, y);
+            ctx.stroke();
+          }
+
+          for (let c = 0; c <= g1.cols; c++) {
+            const x = startX + c * cellW;
+            const isSelectedLine = (showHint || showSol) && !askSquares && (c === demoC1 || c === demoC2);
+            ctx.strokeStyle = isSelectedLine ? '#38bdf8' : 'rgba(148, 163, 184, 0.45)';
+            ctx.lineWidth = isSelectedLine ? 3 : 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x, startY);
+            ctx.lineTo(x, startY + gridH);
+            ctx.stroke();
+          }
+
+          // Contorno da região destacada
+          ctx.strokeStyle = hoverActive ? '#fbbf24' : '#34d399';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(
+            startX + demoC1 * cellW,
+            startY + demoR1 * cellH,
+            (demoC2 - demoC1) * cellW,
+            (demoR2 - demoR1) * cellH
+          );
+
+          // Rótulos informativos
+          drawLabel(ctx, `Malha ${g1.rows} × ${g1.cols}`, w * 0.5, startY - 18, '#e2e8f0', 12);
+          drawLabel(
+            ctx,
+            `Exemplo destacado: ${demoR2 - demoR1}×${demoC2 - demoC1}`,
+            w * 0.5,
+            startY + gridH + 18,
+            hoverActive ? '#fbbf24' : '#6ee7b7',
+            12
+          );
+
+          if ((showHint || showSol) && !askSquares) {
+            drawLabel(ctx, `${g1.rows + 1} linhas H`, startX - 36, startY + gridH / 2, '#fbbf24', 10);
+            drawLabel(ctx, `${g1.cols + 1} linhas V`, startX + gridW / 2, startY - 34, '#38bdf8', 10);
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 2: Contagem de Triângulos em Figuras Subdivididas (Estilo OBMEP)
+      // -------------------------------------------------------------------------
+      const triConfigs = [
+        { baseParts: 3, floors: 2 }, // 6 * 2 = 12
+        { baseParts: 4, floors: 2 }, // 10 * 2 = 20
+        { baseParts: 3, floors: 3 }, // 6 * 3 = 18
+        { baseParts: 4, floors: 3 }  // 10 * 3 = 30
+      ];
+      const t2 = triConfigs[Math.floor(Math.random() * triConfigs.length)];
+      const baseCombos = (t2.baseParts * (t2.baseParts + 1)) / 2;
+      const totalTriangles = baseCombos * t2.floors;
+
+      const phase2 = {
+        id: 2,
+        topic: 'Contagem de Triângulos Subdivididos',
+        caption: 'Observe as cevianas partindo do ápice e os andares horizontais',
+        formulaTag: '[k(k+1)/2] · h',
+        question: `Na figura ao lado, um triângulo maior foi dividido a partir do vértice superior em ${t2.baseParts} partes na base e cortado por ${t2.floors - 1} segmento(s) horizontal(is), formando ${t2.floors} andares. Quantos triângulos existem ao todo na figura?`,
+        hint: `Em cada andar horizontal, a base tem ${t2.baseParts} divisões, gerando 1 + 2 + ... + ${t2.baseParts} = ${baseCombos} triângulos com vértice no topo. Multiplique pelos ${t2.floors} andares!`,
+        explanation: `No 1º andar (superior), temos 1 + 2 + ... + ${t2.baseParts} = ${baseCombos} triângulos. Como existem ${t2.floors} andares paralelos à base, repetimos essa contagem para cada andar: ${baseCombos} × ${t2.floors} = ${totalTriangles} triângulos no total.`,
+        correctAnswer: `${totalTriangles} triângulos`,
+        options: shuffleArray([
+          `${totalTriangles} triângulos`,
+          `${t2.baseParts * t2.floors} triângulos`,
+          `${baseCombos + t2.floors} triângulos`,
+          `${totalTriangles + baseCombos} triângulos`
+        ]),
+        draw: (ctx, w, h, t, showHint, showSol) => {
+          const top = { x: w * 0.5, y: h * 0.14 };
+          const botY = h * 0.84;
+          const halfW = Math.min(w * 0.36, 185);
+          const leftBot = { x: top.x - halfW, y: botY };
+          const rightBot = { x: top.x + halfW, y: botY };
+
+          // Andar destacado na animação / dica
+          const activeFloor = Math.floor(t * 1.1) % t2.floors;
+
+          // Preenchimento do andar destacado
+          if (showHint || showSol || t > 0.2) {
+            const fRatio = (activeFloor + 1) / t2.floors;
+            const fY = top.y + (botY - top.y) * fRatio;
+            const fLeftX = top.x + (leftBot.x - top.x) * fRatio;
+            const fRightX = top.x + (rightBot.x - top.x) * fRatio;
+
+            ctx.fillStyle = showHint || showSol ? 'rgba(245, 158, 11, 0.24)' : 'rgba(16, 185, 129, 0.14)';
+            ctx.beginPath();
+            ctx.moveTo(top.x, top.y);
+            ctx.lineTo(fLeftX, fY);
+            ctx.lineTo(fRightX, fY);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Contorno externo
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(top.x, top.y);
+          ctx.lineTo(leftBot.x, leftBot.y);
+          ctx.lineTo(rightBot.x, rightBot.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Cevianas partindo do vértice superior
+          for (let i = 1; i < t2.baseParts; i++) {
+            const bx = leftBot.x + ((rightBot.x - leftBot.x) * i) / t2.baseParts;
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(top.x, top.y);
+            ctx.lineTo(bx, botY);
+            ctx.stroke();
+          }
+
+          // Linhas horizontais dos andares
+          for (let f = 1; f < t2.floors; f++) {
+            const ratio = f / t2.floors;
+            const y = top.y + (botY - top.y) * ratio;
+            const lx = top.x + (leftBot.x - top.x) * ratio;
+            const rx = top.x + (rightBot.x - top.x) * ratio;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(lx, y);
+            ctx.lineTo(rx, y);
+            ctx.stroke();
+          }
+
+          // Rótulos
+          drawLabel(ctx, `${t2.baseParts} divisões na base`, w * 0.5, botY + 20, '#93c5fd', 12);
+          if (showHint || showSol) {
+            drawLabel(
+              ctx,
+              `Andar ${activeFloor + 1}: ${baseCombos} triângulos`,
+              w * 0.5,
+              top.y + 38,
+              '#fbbf24',
+              11
+            );
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 3: Princípio da Casa dos Pombos (Pior Cenário)
+      // -------------------------------------------------------------------------
+      const pigeonScenarios = [
+        {
+          items: [
+            { name: 'Verdes', count: 7, color: '#10b981' },
+            { name: 'Vermelhas', count: 5, color: '#ef4444' },
+            { name: 'Douradas', count: 4, color: '#f59e0b' },
+            { name: 'Azuis', count: 3, color: '#38bdf8' }
+          ],
+          targetSame: 3
+        },
+        {
+          items: [
+            { name: 'Verdes', count: 8, color: '#10b981' },
+            { name: 'Vermelhas', count: 6, color: '#ef4444' },
+            { name: 'Douradas', count: 5, color: '#f59e0b' }
+          ],
+          targetSame: 4
+        },
+        {
+          items: [
+            { name: 'Verdes', count: 6, color: '#10b981' },
+            { name: 'Vermelhas', count: 6, color: '#ef4444' },
+            { name: 'Douradas', count: 4, color: '#f59e0b' },
+            { name: 'Azuis', count: 2, color: '#38bdf8' }
+          ],
+          targetSame: 3
+        }
+      ];
+      const p3 = pigeonScenarios[Math.floor(Math.random() * pigeonScenarios.length)];
+      // No pior caso, retiramos no máximo (targetSame - 1) de cada cor antes de garantir a próxima
+      const worstCaseBefore = p3.items.reduce((acc, it) => acc + Math.min(it.count, p3.targetSame - 1), 0);
+      const minDraws = worstCaseBefore + 1;
+      const totalBalls = p3.items.reduce((acc, it) => acc + it.count, 0);
+
+      const descList = p3.items.map((it) => `${it.count} ${it.name.toLowerCase()}`).join(', ');
+
+      const phase3 = {
+        id: 3,
+        topic: 'Princípio da Casa dos Pombos',
+        caption: 'Análise do Pior Cenário: imagine a maior falta de sorte possível antes da garantia',
+        formulaTag: 'Pior Caso + 1',
+        question: `Uma urna opaca do Clube de Matemática contém ${totalBalls} esferas idênticas ao tato: ${descList}. Retirando esferas às escuras (sem reposição), qual é o número MÍNIMO de retiradas para garantir com 100% de certeza pelo menos ${p3.targetSame} esferas da MESMA cor?`,
+        hint: `No pior cenário possível, você retira até ${p3.targetSame - 1} esferas de CADA uma das ${p3.items.length} cores sem completar ${p3.targetSame} iguais. A próxima esfera retirada garante a resposta!`,
+        explanation: `Pelo Princípio da Casa dos Pombos (pior caso): podemos retirar ${p3.items.map((it) => `${Math.min(it.count, p3.targetSame - 1)} ${it.name.toLowerCase()}`).join(' + ')} = ${worstCaseBefore} esferas sem ter ${p3.targetSame} da mesma cor. Na (${worstCaseBefore} + 1)ª = ${minDraws}ª retirada, obrigatoriamente completaremos ${p3.targetSame} esferas iguais!`,
+        correctAnswer: `${minDraws} retiradas`,
+        options: shuffleArray([
+          `${minDraws} retiradas`,
+          `${p3.targetSame} retiradas`,
+          `${worstCaseBefore} retiradas`,
+          `${totalBalls - p3.targetSame} retiradas`
+        ]),
+        draw: (ctx, w, h, t, showHint, showSol) => {
+          // Desenha a urna à esquerda e a simulação do pior caso à direita
+          const urnX = showHint || showSol ? w * 0.28 : w * 0.5;
+          const urnY = h * 0.56;
+          const urnW = Math.min(170, w * 0.34);
+          const urnH = h * 0.56;
+
+          // Corpo da Urna
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.8)';
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(urnX - urnW / 2, urnY - urnH / 2, urnW, urnH, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          drawLabel(ctx, `Urna (${totalBalls} esferas)`, urnX, urnY - urnH / 2 - 16, '#cbd5e1', 12);
+
+          // Desenha esferas dentro da urna
+          let idx = 0;
+          const cols = 5;
+          p3.items.forEach((group) => {
+            for (let k = 0; k < group.count; k++) {
+              const col = idx % cols;
+              const row = Math.floor(idx / cols);
+              const bx = urnX - urnW / 2 + 24 + col * ((urnW - 48) / (cols - 1));
+              const by = urnY + urnH / 2 - 22 - row * 26 + Math.sin(t * 3 + idx) * 1.8;
+
+              ctx.fillStyle = group.color;
+              ctx.beginPath();
+              ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
+              ctx.fill();
+
+              ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              idx++;
+            }
+          });
+
+          // Se dica ou solução estiver ativa, mostra a fila do Pior Caso
+          if (showHint || showSol) {
+            const panelX = w * 0.54;
+            let rowY = h * 0.24;
+
+            drawLabel(ctx, 'Simulação do Pior Caso:', w * 0.72, rowY - 12, '#fbbf24', 12);
+            rowY += 22;
+
+            p3.items.forEach((group) => {
+              const take = Math.min(group.count, p3.targetSame - 1);
+              for (let j = 0; j < take; j++) {
+                ctx.fillStyle = group.color;
+                ctx.beginPath();
+                ctx.arc(panelX + j * 26, rowY, 9, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '600 11px Inter, sans-serif';
+              ctx.textAlign = 'left';
+              ctx.fillText(`${take} ${group.name}`, panelX + take * 26 + 8, rowY + 4);
+              rowY += 32;
+            });
+
+            // +1 esfera decisiva
+            ctx.strokeStyle = '#4ade80';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(panelX, rowY + 6, 11, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#4ade80';
+            ctx.font = '800 12px JetBrains Mono, monospace';
+            ctx.fillText(
+              showSol ? `+ 1ª decisiva = ${minDraws}` : '+ 1ª decisiva = ?',
+              panelX + 18,
+              rowY + 10
+            );
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 4: Verdades, Mentiras e Dedução Lógica (Enigma dos Guardiões)
+      // -------------------------------------------------------------------------
+      const truthScenarios = [
+        {
+          statements: [
+            { who: 'A', text: '"B está mentindo!"' },
+            { who: 'B', text: '"C está mentindo!"' },
+            { who: 'C', text: '"A e B estão mentindo!"' }
+          ],
+          veraz: 'B',
+          correct: 'Apenas B diz a verdade (A e C mentem)',
+          options: [
+            'Apenas B diz a verdade (A e C mentem)',
+            'Apenas A diz a verdade (B e C mentem)',
+            'Apenas C diz a verdade (A e B mentem)',
+            'A e C dizem a verdade (apenas B mente)'
+          ],
+          hint: 'Teste a hipótese: se B diz a verdade, então C mente (logo A e B não mentem ambos, o que é consistente!) e A também mente (pois acusou B).',
+          explanation:
+            'Supondo B verdadeiro: (1) Como B diz "C está mentindo", C é mentiroso. (2) A afirmação de C ("A e B mentem") torna-se falsa, o que é consistente! (3) Como B diz a verdade, a fala de A ("B mente") é falsa. Logo, apenas B diz a verdade.'
+        },
+        {
+          statements: [
+            { who: 'A', text: '"Pelo menos um de nós mente."' },
+            { who: 'B', text: '"A está mentindo."' },
+            { who: 'C', text: '"B diz a verdade."' }
+          ],
+          veraz: 'A',
+          correct: 'Apenas A diz a verdade (B e C mentem)',
+          options: [
+            'Apenas A diz a verdade (B e C mentem)',
+            'B e C dizem a verdade (apenas A mente)',
+            'Todos os três dizem a verdade',
+            'Apenas C diz a verdade (A e B mentem)'
+          ],
+          hint: 'Observe A: se A mentisse, então ninguém mentiria — o que seria uma contradição! Portanto, A obrigatoriamente diz a verdade.',
+          explanation:
+            'Se A mentisse, a negação de "pelo menos um mente" seria "todos dizem a verdade", tornando A verdadeiro (contradição!). Assim, A diz a verdade. Logo, B (que acusa A de mentir) está mentindo, e C (que concorda com B) também mente.'
+        },
+        {
+          statements: [
+            { who: 'A', text: '"C está dizendo a verdade."' },
+            { who: 'B', text: '"A está mentindo."' },
+            { who: 'C', text: '"B está dizendo a verdade."' }
+          ],
+          veraz: 'B',
+          correct: 'Apenas B diz a verdade (A e C mentem)',
+          options: [
+            'Apenas B diz a verdade (A e C mentem)',
+            'A e C dizem a verdade (apenas B mente)',
+            'Apenas A diz a verdade (B e C mentem)',
+            'Todos os três estão mentindo'
+          ],
+          hint: 'Note que A e C concordam entre si (se C diz a verdade, A também diz). Se ambos fossem verdadeiros, B mentiria — e como B diz "A mente", isso fecha perfeitamente? Cuidado: verifique o ciclo!',
+          explanation:
+            'Se A fosse verdadeiro, C seria verdadeiro, logo B seria verdadeiro (pela fala de C) e A mentiria (contradição!). Portanto, A mente. Como A mente, C também mente. E como B afirma justamente que "A está mentindo", B diz a verdade!'
+        }
+      ];
+      const t4 = truthScenarios[Math.floor(Math.random() * truthScenarios.length)];
+
+      const phase4 = {
+        id: 4,
+        topic: 'Verdades, Mentiras e Dedução Lógica',
+        caption: 'Cada guardião ou sempre diz a VERDADE ou sempre MENTE',
+        formulaTag: 'p ↔ ¬q (Dedução)',
+        question: `Três guardiões lógicos (A, B e C) protegem o cofre do Clube de Matemática. Cada um deles sempre diz a verdade ou sempre mente. Analisando suas declarações no painel, qual é a única conclusão logicamente válida?`,
+        hint: t4.hint,
+        explanation: t4.explanation,
+        correctAnswer: t4.correct,
+        options: shuffleArray(t4.options),
+        draw: (ctx, w, h, t, showHint, showSol) => {
+          const cardW = Math.min(w * 0.28, 175);
+          const cardH = h * 0.56;
+          const cy = h * 0.54;
+          const xs = [w * 0.2, w * 0.5, w * 0.8];
+
+          // Setas de implicação lógica entre os nós
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(xs[0] + cardW / 2, cy);
+          ctx.lineTo(xs[1] - cardW / 2, cy);
+          ctx.moveTo(xs[1] + cardW / 2, cy);
+          ctx.lineTo(xs[2] - cardW / 2, cy);
+          ctx.stroke();
+
+          t4.statements.forEach((st, idx) => {
+            const x = xs[idx];
+            const isTruth = st.who === t4.veraz;
+
+            let borderColor = '#38bdf8';
+            let badgeText = '???';
+            let badgeColor = '#94a3b8';
+
+            if (showSol) {
+              borderColor = isTruth ? '#22c55e' : '#ef4444';
+              badgeText = isTruth ? 'VERDADE' : 'MENTIRA';
+              badgeColor = isTruth ? '#4ade80' : '#f87171';
+            } else if (showHint && isTruth) {
+              borderColor = '#fbbf24';
+              badgeText = 'TESTAR V';
+              badgeColor = '#fbbf24';
+            }
+
+            // Card do Guardião
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(x - cardW / 2, cy - cardH / 2, cardW, cardH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            // Avatar / Círculo do Guardião
+            ctx.fillStyle = borderColor;
+            ctx.beginPath();
+            ctx.arc(x, cy - cardH / 2 + 28, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#090d16';
+            ctx.font = '900 15px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(st.who, x, cy - cardH / 2 + 28);
+
+            // Texto da fala com quebra de linha simples
+            ctx.fillStyle = '#f1f5f9';
+            ctx.font = '600 11.5px Inter, sans-serif';
+            wrapCanvasText(ctx, st.text, x, cy + 4, cardW - 18, 16);
+
+            // Status inferior
+            drawLabel(ctx, badgeText, x, cy + cardH / 2 + 16, badgeColor, 11);
+          });
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 5: Sequências Lógicas e Padrões com Segmentos/Palitos
+      // -------------------------------------------------------------------------
+      const seqTypes = [
+        {
+          name: 'quadrados unidos em linha',
+          base: 4,
+          step: 3,
+          targetN: 15,
+          drawUnit: (ctx, x, y, size, idx, totalInStage, highlightStep) => {
+            // Desenha quadrado (4 lados no 1º, 3 novos lados nos seguintes)
+            const drawEdge = (x1, y1, x2, y2, isNew) => {
+              ctx.strokeStyle = highlightStep && isNew ? '#fbbf24' : '#34d399';
+              ctx.lineWidth = highlightStep && isNew ? 3.5 : 2.6;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+            };
+            const isAdded = idx > 0;
+            if (idx === 0) drawEdge(x, y, x, y + size, false); // esquerda
+            drawEdge(x, y, x + size, y, isAdded); // topo
+            drawEdge(x + size, y, x + size, y + size, isAdded); // direita
+            drawEdge(x, y + size, x + size, y + size, isAdded); // base
+          }
+        },
+        {
+          name: 'triângulos unidos em linha',
+          base: 3,
+          step: 2,
+          targetN: 20,
+          drawUnit: (ctx, x, y, size, idx, totalInStage, highlightStep) => {
+            const hTri = size * 0.86;
+            const drawEdge = (x1, y1, x2, y2, isNew) => {
+              ctx.strokeStyle = highlightStep && isNew ? '#fbbf24' : '#38bdf8';
+              ctx.lineWidth = highlightStep && isNew ? 3.5 : 2.6;
+              ctx.beginPath();
+              ctx.moveTo(x1, y1);
+              ctx.lineTo(x2, y2);
+              ctx.stroke();
+            };
+            const isAdded = idx > 0;
+            if (idx === 0) drawEdge(x, y + hTri, x + size / 2, y, false);
+            drawEdge(x + size / 2, y, x + size, y + hTri, isAdded);
+            drawEdge(x, y + hTri, x + size, y + hTri, isAdded);
+          }
+        }
+      ];
+      const s5 = seqTypes[Math.floor(Math.random() * seqTypes.length)];
+      const ans5 = s5.base + (s5.targetN - 1) * s5.step;
+
+      const phase5 = {
+        id: 5,
+        topic: 'Sequências Lógicas e Padrões Visuais',
+        caption: 'Identifique o módulo inicial e o acréscimo constante a cada etapa',
+        formulaTag: `aₙ = ${s5.base} + (n - 1)·${s5.step}`,
+        question: `Observe a sequência de ${s5.name} construída com palitos luminosos: a Etapa 1 usa ${s5.base} palitos, a Etapa 2 usa ${s5.base + s5.step} palitos e a Etapa 3 usa ${s5.base + 2 * s5.step} palitos. Mantendo esse padrão lógico, quantos palitos serão necessários para montar a Etapa ${s5.targetN}?`,
+        hint: `A 1ª figura exige ${s5.base} palitos. Para cada nova figura acrescentada à direita, precisamos de apenas +${s5.step} palitos (pois um lado já é compartilhado!).`,
+        explanation: `Temos uma Progressão Aritmética de 1º termo a₁ = ${s5.base} e razão r = ${s5.step}. Para a Etapa ${s5.targetN}: a_${s5.targetN} = ${s5.base} + (${s5.targetN} - 1) × ${s5.step} = ${s5.base} + ${s5.targetN - 1} × ${s5.step} = ${s5.base + (s5.targetN - 1) * s5.step} palitos.`,
+        correctAnswer: `${ans5} palitos`,
+        options: shuffleArray([
+          `${ans5} palitos`,
+          `${s5.base * s5.targetN} palitos`,
+          `${ans5 + s5.step} palitos`,
+          `${ans5 - s5.step} palitos`
+        ]),
+        draw: (ctx, w, h, t, showHint, showSol) => {
+          const stages = [1, 2, 3];
+          const unitSize = Math.min(34, w * 0.062);
+          const centers = [w * 0.16, w * 0.44, w * 0.78];
+          const baseY = h * 0.48;
+
+          stages.forEach((stCount, sIdx) => {
+            const totalW = stCount * unitSize;
+            const startX = centers[sIdx] - totalW / 2;
+
+            for (let u = 0; u < stCount; u++) {
+              s5.drawUnit(ctx, startX + u * unitSize, baseY - unitSize / 2, unitSize, u, stCount, showHint || showSol);
+            }
+
+            const countVal = s5.base + (stCount - 1) * s5.step;
+            drawLabel(ctx, `Etapa ${stCount}`, centers[sIdx], baseY - unitSize / 2 - 22, '#cbd5e1', 11);
+            drawLabel(ctx, `${countVal} palitos`, centers[sIdx], baseY + unitSize / 2 + 24, '#6ee7b7', 11);
+          });
+
+          if (showHint || showSol) {
+            drawLabel(
+              ctx,
+              `Padrão: ${s5.base} + (n - 1) × ${s5.step}`,
+              w * 0.5,
+              h * 0.86,
+              '#fbbf24',
+              12
+            );
+          }
+        }
+      };
+
+      return [phase1, phase2, phase3, phase4, phase5];
+    }
+
+    /* ============================================================================
+       4. FUNÇÕES AUXILIARES DE DESENHO NO CANVAS
+       ============================================================================ */
+    function drawLabel(ctx, text, x, y, color = '#f8fafc', fontSize = 12) {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px 'JetBrains Mono', monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const metrics = ctx.measureText(text);
+      const padX = 7;
+      const boxW = metrics.width + padX * 2;
+      const boxH = fontSize + 8;
+
+      ctx.fillStyle = 'rgba(9, 13, 22, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+
+      const startY = y - ((lines.length - 1) * lineHeight) / 2;
+      lines.forEach((l, i) => {
+        ctx.fillText(l, x, startY + i * lineHeight);
+      });
+    }
+
+    /* ============================================================================
+       5. RENDERIZAÇÃO DO NÚCLEO LÓGICO (MINI E FINAL)
+       ============================================================================ */
+    function renderLogicCore(canvas, activeCount, pulseTime = 0) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.52;
+      const radius = Math.min(w, h) * 0.34;
+
+      // 5 nós pentagonais conectados ao centro
+      const nodes = [];
+      for (let i = 0; i < 5; i++) {
+        const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+        nodes.push({
+          x: cx + radius * Math.cos(ang),
+          y: cy + radius * Math.sin(ang)
+        });
+      }
+
+      // Conexões externas
+      for (let i = 0; i < 5; i++) {
+        const next = (i + 1) % 5;
+        const lit = i < activeCount && next < activeCount;
+        ctx.strokeStyle = lit ? '#10b981' : '#334155';
+        ctx.lineWidth = lit ? 2.2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(nodes[i].x, nodes[i].y);
+        ctx.lineTo(nodes[next].x, nodes[next].y);
+        ctx.stroke();
+      }
+
+      // Conexões radiais ao núcleo central
+      nodes.forEach((n, idx) => {
+        const lit = idx < activeCount;
+        ctx.strokeStyle = lit ? '#34d399' : '#1e293b';
+        ctx.lineWidth = lit ? 2.4 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(n.x, n.y);
+        ctx.stroke();
+
+        // Nó externo
+        const rNode = lit ? 6 + Math.sin(pulseTime * 4 + idx) * 1.2 : 4.5;
+        ctx.fillStyle = lit ? '#10b981' : '#475569';
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, rNode, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Núcleo Central
+      const allLit = activeCount >= 5;
+      ctx.fillStyle = allLit ? '#f59e0b' : activeCount > 0 ? '#10b981' : '#334155';
+      ctx.beginPath();
+      ctx.arc(cx, cy, allLit ? 9 + Math.sin(pulseTime * 5) * 1.5 : 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* ============================================================================
+       6. ESTADO E CONTROLADOR PRINCIPAL DO JOGO
+       ============================================================================ */
+    const state = {
+      playerName: 'Estrategista',
+      phases: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 1,
+      lives: 3,
+      activatedNodes: 0,
+      hintUsed: false,
+      answered: false,
+      secondsElapsed: 0,
+      questionStartTime: 0,
+      timerInterval: null,
+      resultsLog: [],
+      animFrameId: null
+    };
+
+    function showScreen(screenId) {
+      ['screen-start', 'screen-game', 'screen-result'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startGame() {
+      sfx.click();
+      const inputName = document.getElementById('player-name-input').value.trim();
+      state.playerName = inputName || 'Estrategista Olímpico(a)';
+      state.phases = generatePhases();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 1;
+      state.lives = 3;
+      state.activatedNodes = 0;
+      state.secondsElapsed = 0;
+      state.resultsLog = [];
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.secondsElapsed++;
+        document.getElementById('hud-timer').textContent = formatTime(state.secondsElapsed);
+      }, 1000);
+
+      showScreen('screen-game');
+      loadCurrentPhase();
+      startRenderLoop();
+    }
+
+    function updateHUD() {
+      const phase = state.phases[state.currentIndex];
+      document.getElementById('hud-phase-badge').textContent = `FASE ${state.currentIndex + 1} / ${state.phases.length}`;
+      document.getElementById('hud-topic-name').textContent = phase.topic;
+      document.getElementById('hud-combo').textContent = `x${state.combo}`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.secondsElapsed);
+
+      const shields = '🛡️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+      document.getElementById('hud-lives').textContent = shields;
+
+      document.getElementById('core-status-text').textContent =
+        `${state.activatedNodes} de 5 nós sinápticos ativados.`;
+      const dots = document.getElementById('core-steps-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className =
+          i < state.activatedNodes
+            ? 'w-6 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]'
+            : 'w-6 h-2 rounded-full bg-slate-700';
+      }
+    }
+
+    function loadCurrentPhase() {
+      const phase = state.phases[state.currentIndex];
+      state.hintUsed = false;
+      state.answered = false;
+      state.questionStartTime = state.secondsElapsed;
+
+      updateHUD();
+
+      document.getElementById('question-tag').textContent = `Enigma #${phase.id}`;
+      document.getElementById('question-formula-badge').textContent = phase.formulaTag;
+      document.getElementById('question-text').textContent = phase.question;
+      document.getElementById('canvas-caption').innerHTML = `
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        ${phase.caption}
+      `;
+
+      // Reset dica e feedback
+      document.getElementById('hint-box').classList.add('hidden');
+      const btnHint = document.getElementById('btn-hint');
+      btnHint.disabled = false;
+      btnHint.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('feedback-panel').classList.add('hidden');
+
+      // Renderiza alternativas
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      phase.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'option-btn w-full text-left px-4 py-3 rounded-2xl flex items-center gap-3 cursor-pointer text-sm sm:text-base font-semibold text-slate-100';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center font-mono-math text-xs font-extrabold text-emerald-400 shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="leading-snug">${opt}</span>
+        `;
+        btn.onclick = () => handleAnswer(opt, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function activateHint() {
+      if (state.hintUsed || state.answered) return;
+      sfx.hint();
+      state.hintUsed = true;
+      state.score = Math.max(0, state.score - 40);
+      updateHUD();
+
+      const phase = state.phases[state.currentIndex];
+      document.getElementById('hint-text').textContent = phase.hint;
+      document.getElementById('hint-box').classList.remove('hidden');
+
+      const btnHint = document.getElementById('btn-hint');
+      btnHint.disabled = true;
+      btnHint.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function handleAnswer(selectedOption, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const phase = state.phases[state.currentIndex];
+      const isCorrect = selectedOption === phase.correctAnswer;
+      const allButtons = document.querySelectorAll('#options-container button');
+
+      allButtons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === phase.correctAnswer) {
+          btn.classList.add('correct');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedback-box');
+
+      if (isCorrect) {
+        const timeTaken = Math.max(1, state.secondsElapsed - state.questionStartTime);
+        const speedBonus = Math.max(20, 120 - timeTaken * 2);
+        const gained = (200 + speedBonus) * state.combo;
+
+        state.score += gained;
+        state.combo++;
+        state.activatedNodes++;
+        sfx.correct(state.combo);
+
+        state.resultsLog.push({
+          topic: phase.topic,
+          correct: true
+        });
+
+        feedbackBox.className =
+          'p-3.5 rounded-2xl bg-emerald-950/85 border border-emerald-500/60 text-emerald-100 text-xs sm:text-sm leading-relaxed mb-3';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-emerald-300 mb-1">✅ Dedução Perfeita! (+${gained} pts)</div>
+          <p>${phase.explanation}</p>
+        `;
+      } else {
+        clickedBtn.classList.add('wrong');
+        state.combo = 1;
+        state.lives--;
+        sfx.wrong();
+
+        const wrapper = document.getElementById('logic-canvas-wrapper');
+        wrapper.classList.remove('animate-shake');
+        void wrapper.offsetWidth;
+        wrapper.classList.add('animate-shake');
+
+        state.resultsLog.push({
+          topic: phase.topic,
+          correct: false
+        });
+
+        feedbackBox.className =
+          'p-3.5 rounded-2xl bg-red-950/85 border border-red-500/60 text-red-100 text-xs sm:text-sm leading-relaxed mb-3';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-red-300 mb-1">⚠️ Falha Lógica! Resposta correta: ${phase.correctAnswer}</div>
+          <p>${phase.explanation}</p>
+        `;
+      }
+
+      updateHUD();
+
+      const nextBtn = document.getElementById('btn-next-phase');
+      if (state.lives <= 0) {
+        nextBtn.innerHTML = '<span>VER RELATÓRIO DE DESEMPENHO</span><span>📊</span>';
+      } else if (state.currentIndex === state.phases.length - 1) {
+        nextBtn.innerHTML = '<span>GERAR CERTIFICADO DO CLUBE</span><span>🏆</span>';
+      } else {
+        nextBtn.innerHTML = '<span>AVANÇAR PARA PRÓXIMA FASE</span><span>➔</span>';
+      }
+
+      document.getElementById('feedback-panel').classList.remove('hidden');
+    }
+
+    function nextPhase() {
+      sfx.click();
+      if (state.lives <= 0 || state.currentIndex >= state.phases.length - 1) {
+        finishGame();
+        return;
+      }
+      state.currentIndex++;
+      loadCurrentPhase();
+    }
+
+    /* ============================================================================
+       7. LOOP DE RENDERIZAÇÃO DO CANVAS PRINCIPAL E INTERATIVIDADE DO MOUSE
+       ============================================================================ */
+    const logicCanvasEl = document.getElementById('logic-canvas');
+    logicCanvasEl.addEventListener('mousemove', (e) => {
+      const rect = logicCanvasEl.getBoundingClientRect();
+      pointerState.x = e.clientX - rect.left;
+      pointerState.y = e.clientY - rect.top;
+      pointerState.inside = true;
+    });
+    logicCanvasEl.addEventListener('mouseleave', () => {
+      pointerState.inside = false;
+    });
+    logicCanvasEl.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        const rect = logicCanvasEl.getBoundingClientRect();
+        pointerState.x = e.touches[0].clientX - rect.left;
+        pointerState.y = e.touches[0].clientY - rect.top;
+        pointerState.inside = true;
+      }
+    }, { passive: true });
+    logicCanvasEl.addEventListener('touchend', () => {
+      pointerState.inside = false;
+    });
+
+    function startRenderLoop() {
+      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+      const startTime = performance.now();
+
+      function loop(now) {
+        const t = (now - startTime) / 1000;
+        if (logicCanvasEl && !document.getElementById('screen-game').classList.contains('hidden')) {
+          const rect = logicCanvasEl.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            logicCanvasEl.width = rect.width * window.devicePixelRatio;
+            logicCanvasEl.height = rect.height * window.devicePixelRatio;
+            const ctx = logicCanvasEl.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            const phase = state.phases[state.currentIndex];
+            if (phase) {
+              phase.draw(ctx, rect.width, rect.height, t, state.hintUsed, state.answered);
+            }
+          }
+
+          renderLogicCore(document.getElementById('core-mini-canvas'), state.activatedNodes, t);
+        }
+
+        if (!document.getElementById('screen-result').classList.contains('hidden')) {
+          renderLogicCore(document.getElementById('core-final-canvas'), state.activatedNodes, t);
+        }
+
+        state.animFrameId = requestAnimationFrame(loop);
+      }
+
+      state.animFrameId = requestAnimationFrame(loop);
+    }
+
+    /* ============================================================================
+       8. TELA FINAL DE RESULTADOS E CONFETES
+       ============================================================================ */
+    function finishGame() {
+      clearInterval(state.timerInterval);
+      showScreen('screen-result');
+
+      const hits = state.resultsLog.filter((r) => r.correct).length;
+      const total = state.phases.length;
+
+      document.getElementById('res-score').textContent = state.score;
+      document.getElementById('res-time').textContent = formatTime(state.secondsElapsed);
+      document.getElementById('res-accuracy').textContent = `${hits} / ${total}`;
+
+      let medal = '🥉 Bronze Lógico';
+      if (hits === 5 && state.score >= 1300) {
+        medal = '👑 Medalha de Ouro Olímpica';
+      } else if (hits >= 4) {
+        medal = '🥇 Ouro em Estratégia';
+      } else if (hits >= 3) {
+        medal = '🥈 Prata Combinatória';
+      }
+      document.getElementById('res-medal').textContent = medal;
+
+      if (state.lives <= 0) {
+        document.getElementById('result-status-pill').textContent = 'Escudos Esgotados — Revisão Recomendada';
+        document.getElementById('result-title').textContent = `Bom treino, ${state.playerName}!`;
+        document.getElementById('result-subtitle').textContent =
+          'Revise as estratégias abaixo e tente novamente com novos valores sorteados.';
+      } else {
+        sfx.victory();
+        document.getElementById('result-status-pill').textContent = 'Certificado Oficial • Clube de Matemática';
+        document.getElementById('result-title').textContent = `Parabéns, ${state.playerName}!`;
+        document.getElementById('result-subtitle').textContent =
+          `Você ativou ${state.activatedNodes} de 5 nós sinápticos do LógicaDomo — IFPA Santarém!`;
+        launchConfetti();
+      }
+
+      // Lista de desempenho por habilidade
+      const breakdown = document.getElementById('result-breakdown');
+      breakdown.innerHTML = '';
+      state.resultsLog.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-xl border flex items-center justify-between ${
+          item.correct
+            ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+            : 'bg-red-950/50 border-red-500/40 text-red-200'
+        }`;
+        div.innerHTML = `
+          <span class="font-semibold">Fase ${idx + 1}: ${item.topic}</span>
+          <span class="font-extrabold">${item.correct ? '✅ Dominado' : '❌ Revisar'}</span>
+        `;
+        breakdown.appendChild(div);
+      });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      const colors = ['#10b981', '#34d399', '#ef4444', '#f59e0b', '#ffffff'];
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 5 + 3,
+        vy: Math.random() * 2.2 + 1.2,
+        vx: (Math.random() - 0.5) * 1.4,
+        rot: Math.random() * Math.PI * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function drawConfetti() {
+        if (frames > 220) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.06;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        requestAnimationFrame(drawConfetti);
+      }
+      drawConfetti();
+    }
+
+    /* ============================================================================
+       9. INICIALIZAÇÃO
+       ============================================================================ */
+    window.addEventListener('resize', resizeBgCanvas);
+    window.onload = function () {
+      resizeBgCanvas();
+      animateBgLogic();
+    };
+  </script>
+</body>
+</html>
