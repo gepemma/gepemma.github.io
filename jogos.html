@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Jogos matemáticos do Clube de Matemática, programa de extensão do GEPEMMA/IFPA.">
+<title>Jogos Matemáticos | Clube de Matemática | GEPEMMA/IFPA</title>
+<link rel="icon" href="assets/logo-gepemma.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.game-card{overflow:hidden;padding:0;display:flex;flex-direction:column}
+.game-art{min-height:230px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf6ef,#eef5ff);font-size:5rem}
+.game-content{padding:28px}
+.game-content h2{margin:6px 0 10px;font-size:1.55rem}
+.game-content p{color:var(--muted);margin-bottom:16px}
+.game-label{display:inline-block;padding:6px 11px;border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:800;font-size:.78rem}
+.game-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green);color:#fff;padding:12px 18px;border-radius:11px;font-weight:800;transition:.2s}
+.game-btn:hover{background:var(--green-dark);transform:translateY(-2px)}
+.game-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+@media(max-width:800px){.games-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="container"><span>IFPA • Campus Santarém</span><span>Grupo de Estudos e Pesquisa em Ensino da Matemática e Matemática Aplicada</span></div></div>
+<header><div class="container nav">
+<a class="brand" href="index.html"><img src="assets/logo-gepemma.png" alt="Logo GEPEMMA"><div><strong>GEPEMMA/IFPA</strong><span>Ensino de Matemática e Matemática Aplicada</span></div></a>
+<button class="menu-btn" aria-label="Abrir menu" aria-expanded="false">☰</button>
+<nav class="navlinks"><a href="index.html">Início</a><a href="sobre.html">Sobre</a><a href="pesquisa.html">Pesquisa</a><a href="projetos.html">Projetos</a><a href="extensao.html">Extensão</a><a href="publicacoes.html">Publicações</a><a href="equipe.html">Equipe</a><a href="contato.html">Contato</a></nav>
+</div></header>
+
+<section class="page-hero"><div class="container"><div class="breadcrumb">GEPEMMA/IFPA / Extensão / Clube de Matemática / Jogos</div><h1>Jogos Matemáticos</h1><p>Jogos digitais disponibilizados pelo Clube de Matemática, programa de extensão vinculado ao GEPEMMA/IFPA.</p></div></section>
+
+<section class="section"><div class="container">
+<div class="section-head"><div><div class="kicker">Clube de Matemática</div><h2>Escolha um jogo</h2></div><p>Os jogos são páginas HTML independentes e funcionam diretamente no navegador, sem instalação.</p></div>
+<div class="games-grid">
+<article class="card game-card">
+<div class="game-art" aria-hidden="true">🗼➗</div>
+<div class="game-content"><span class="game-label">Álgebra • Equações</span><h2>Torre de Equações</h2><p>Desafio interativo para praticar resolução de equações e raciocínio algébrico em uma experiência lúdica.</p><div class="game-meta"><span class="tag">Jogo digital</span><span class="tag">Matemática</span></div><a class="game-btn" href="jogos/torre-de-equacoes.html" target="_blank" rel="noopener">🎮 Jogar agora</a></div>
+</article>
+<article class="card game-card">
+<div class="game-art" aria-hidden="true">🌳🛶</div>
+<div class="game-content"><span class="game-label">Porcentagens • Amazônia</span><h2>Expedição Amazônia</h2><p>Uma aventura matemática em contexto amazônico, com desafios envolvendo porcentagens e tomada de decisões.</p><div class="game-meta"><span class="tag">Jogo digital</span><span class="tag">Contexto amazônico</span></div><a class="game-btn" href="jogos/expedicao-amazonia.html" target="_blank" rel="noopener">🚀 Iniciar jogo</a></div>
+</article>
+</div></div></section>
+
+<section class="section alt"><div class="container feature">
+<div class="feature-image"><img src="assets/logo-clube.jpg" alt="Logo do Clube de Matemática"></div>
+<div class="feature-copy"><span class="tag">Programa de extensão</span><h2>Clube de Matemática</h2><p>O Clube de Matemática integra as ações de extensão do GEPEMMA/IFPA e reúne atividades, oficinas, desafios, tecnologias e recursos educacionais voltados à aprendizagem e à popularização da Matemática.</p><a class="btn" style="background:var(--green);color:#fff" href="clube-matematica.html">Conhecer o Clube →</a></div>
+</div></section>
+
+<footer><div class="container"><div class="footer-grid">
+<div><h3>GEPEMMA/IFPA</h3><p>Grupo de Estudos e Pesquisa em Ensino da Matemática e Matemática Aplicada, vinculado ao IFPA Campus Santarém.</p></div>
+<div><h3>Navegação</h3><ul><li><a href="sobre.html">Sobre o grupo</a></li><li><a href="pesquisa.html">Pesquisa</a></li><li><a href="extensao.html">Extensão</a></li><li><a href="publicacoes.html">Publicações</a></li></ul></div>
+<div><h3>Extensão</h3><ul><li><a href="clube-matematica.html">Clube de Matemática</a></li><li><a href="jogos.html">Jogos Matemáticos</a></li><li><a href="projetos.html">Projetos</a></li></ul></div>
+</div><div class="footer-bottom"><span>© <span data-year></span> GEPEMMA/IFPA</span><span>IFPA Campus Santarém</span></div></div></footer>
+<script src="js/script.js"></script>
+</body></html>
