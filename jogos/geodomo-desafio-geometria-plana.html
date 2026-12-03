@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoDomo: Desafio da Geometria Plana — IFPA Santarém & Clube de Matemática</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ifpa-green: #1b7a3d;
+      --ifpa-green-light: #2e9e54;
+      --ifpa-red: #c92a2a;
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-math {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Fundo animado com malha geométrica */
+    #bg-grid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Efeitos de vidro e bordas institucionais */
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(46, 158, 84, 0.35);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+    }
+
+    .btn-game {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-game:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -2px rgba(46, 158, 84, 0.45);
+    }
+
+    .btn-game:active:not(:disabled) {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .option-btn {
+      transition: all 0.2s ease;
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.72);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #2e9e54;
+      background: rgba(27, 122, 61, 0.24);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      border-color: #22c55e !important;
+      background: rgba(22, 163, 74, 0.35) !important;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .option-btn.wrong {
+      border-color: #ef4444 !important;
+      background: rgba(201, 42, 42, 0.35) !important;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.4);
+    }
+
+    /* Animações personalizadas */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.42s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(46, 158, 84, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(46, 158, 84, 0.75); }
+    }
+
+    .pulse-ifpa {
+      animation: pulseGlow 2.8s infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Estilo dos badges das logos */
+    .logo-badge {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(46, 158, 84, 0.4);
+    }
+
+    .logo-badge svg {
+      height: 100%;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+  <!-- Definições reutilizáveis das Logos Institucionais (SVG de alta fidelidade) -->
+  <svg aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden;">
+    <defs>
+      <!-- LOGO 1: INSTITUTO FEDERAL Pará - Campus Santarém -->
+      <symbol id="brand-ifpa-stm" viewBox="0 0 180 225">
+        <rect x="0" y="0" width="180" height="225" rx="14" fill="#ffffff" />
+        <!-- Grade 3x4 do símbolo do Instituto Federal -->
+        <g transform="translate(56, 10)">
+          <!-- Linha 1: Círculo Vermelho + 2 Quadrados Verdes -->
+          <circle cx="10" cy="10" r="10" fill="#C8232C" />
+          <rect x="24" y="0" width="20" height="20" rx="2.5" fill="#32993D" />
+          <rect x="48" y="0" width="20" height="20" rx="2.5" fill="#32993D" />
+
+          <!-- Linha 2: 2 Quadrados Verdes -->
+          <rect x="0" y="24" width="20" height="20" rx="2.5" fill="#32993D" />
+          <rect x="24" y="24" width="20" height="20" rx="2.5" fill="#32993D" />
+
+          <!-- Linha 3: 3 Quadrados Verdes -->
+          <rect x="0" y="48" width="20" height="20" rx="2.5" fill="#32993D" />
+          <rect x="24" y="48" width="20" height="20" rx="2.5" fill="#32993D" />
+          <rect x="48" y="48" width="20" height="20" rx="2.5" fill="#32993D" />
+
+          <!-- Linha 4: 2 Quadrados Verdes -->
+          <rect x="0" y="72" width="20" height="20" rx="2.5" fill="#32993D" />
+          <rect x="24" y="72" width="20" height="20" rx="2.5" fill="#32993D" />
+        </g>
+
+        <!-- Tipografia Institucional -->
+        <text x="90" y="124" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="0.5" fill="#1E293B">
+          INSTITUTO
+        </text>
+        <text x="90" y="146" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="21" letter-spacing="0.5" fill="#1E293B">
+          FEDERAL
+        </text>
+        <text x="90" y="167" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="18" fill="#334155">
+          Pará
+        </text>
+
+        <!-- Linha divisória verde -->
+        <line x1="14" y1="178" x2="166" y2="178" stroke="#32993D" stroke-width="2.2" />
+
+        <!-- Campus Santarém -->
+        <text x="90" y="196" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="500" font-size="15.5" fill="#334155">
+          Campus
+        </text>
+        <text x="90" y="216" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="17" fill="#1E293B">
+          Santarém
+        </text>
+      </symbol>
+
+      <!-- LOGO 2: CLUBE DE MATEMÁTICA -->
+      <symbol id="brand-clube-mat" viewBox="0 0 240 240">
+        <circle cx="120" cy="120" r="118" fill="#ffffff" />
+
+        <!-- Anéis externos e arcos vermelhos estilo transferidor/mira geométrica -->
+        <g fill="none" stroke-linecap="round">
+          <!-- Arcos externos finos verdes e vermelhos -->
+          <path d="M 120 12 A 108 108 0 1 0 175 213" stroke="#15803D" stroke-width="3" />
+          <path d="M 124 12 A 108 108 0 0 1 174 26" stroke="#DC2626" stroke-width="3.2" />
+          <path d="M 205 53 A 108 108 0 0 1 205 187" stroke="#DC2626" stroke-width="3.2" />
+          <path d="M 172 214 A 108 108 0 0 1 124 228" stroke="#DC2626" stroke-width="3.2" />
+          <path d="M 38 190 A 108 108 0 0 1 14 126" stroke="#DC2626" stroke-width="3.2" />
+
+          <!-- Marcas de mira ortogonais e diagonais -->
+          <line x1="120" y1="4" x2="120" y2="18" stroke="#15803D" stroke-width="3" />
+          <line x1="120" y1="222" x2="120" y2="236" stroke="#15803D" stroke-width="3" />
+          <line x1="4" y1="120" x2="18" y2="120" stroke="#15803D" stroke-width="3" />
+          <line x1="222" y1="120" x2="236" y2="120" stroke="#15803D" stroke-width="3" />
+          <line x1="38" y1="38" x2="48" y2="48" stroke="#15803D" stroke-width="2.5" />
+          <line x1="38" y1="202" x2="48" y2="192" stroke="#15803D" stroke-width="2.5" />
+        </g>
+
+        <!-- Grande "C" envolvente em verde institucional -->
+        <path
+          d="M 170 43 A 92 92 0 1 0 170 197 L 156 181 A 71 71 0 1 1 156 59 Z"
+          fill="#15803D"
+        />
+
+        <!-- Letras "U", "B", "E" estilizadas atrás da estrutura do Domo -->
+        <g fill="#15803D">
+          <!-- Letra U -->
+          <path d="M 88 86 L 97 86 L 97 136 C 97 151 106 159 118 159 C 130 159 139 151 139 136 L 139 86 L 148 86 L 148 137 C 148 158 135 169 118 169 C 101 169 88 158 88 137 Z" opacity="0.22" />
+          <!-- Letra B -->
+          <path d="M 112 72 L 137 72 C 151 72 158 79 158 89 C 158 97 153 102 146 105 C 155 107 161 114 161 124 C 161 137 151 144 136 144 L 112 144 Z M 123 82 L 123 101 L 135 101 C 142 101 146 97 146 91 C 146 85 142 82 135 82 Z M 123 110 L 123 134 L 136 134 C 144 134 149 130 149 122 C 149 114 144 110 136 110 Z" />
+          <!-- Letra E dentro da parte inferior do B -->
+          <path d="M 127 114 L 141 114 L 141 118 L 131 118 L 131 122 L 139 122 L 139 126 L 131 126 L 131 130 L 141 130 L 141 134 L 127 134 Z" fill="#ffffff" />
+        </g>
+
+        <!-- Torres / Chaminés verdes no topo do Domo -->
+        <rect x="74" y="57" width="16" height="28" rx="3" fill="#15803D" />
+        <rect x="152" y="64" width="14" height="24" rx="3" fill="#15803D" />
+
+        <!-- Cúpula Lanterna no ápice -->
+        <g stroke="#15803D" stroke-width="2" fill="#A7F3D0">
+          <polygon points="94,61 120,54 146,61 146,66 120,60 94,66" fill="#ffffff" />
+          <rect x="102" y="62" width="36" height="7" fill="#6EE7B7" />
+        </g>
+
+        <!-- Facetas translúcidas do Domo Geodésico -->
+        <g fill="rgba(226, 232, 240, 0.45)" stroke="#15803D" stroke-width="2.1" stroke-linejoin="round">
+          <!-- Contorno principal do domo -->
+          <polygon points="84,180 172,180 172,135 166,90 120,69 95,96 84,135" fill="rgba(241, 245, 249, 0.35)" />
+          <!-- Triangulação interna geodésica -->
+          <polyline points="120,69 112,96 144,94 120,69" fill="none" />
+          <polyline points="95,96 112,96 128,118 144,94 166,90" fill="none" />
+          <polyline points="84,135 112,96 128,118 154,122 172,135" fill="none" />
+          <polyline points="84,135 128,118 130,152 154,122 172,135" fill="none" />
+          <polyline points="84,180 130,152 172,180" fill="none" />
+          <polyline points="84,135 130,152 172,135" fill="none" />
+          <line x1="130" y1="152" x2="130" y2="180" />
+          <line x1="154" y1="122" x2="172" y2="180" />
+        </g>
+
+        <!-- Pórtico de Entrada Esquerdo + Porta de Madeira Marrom -->
+        <g stroke="#15803D" stroke-width="2" stroke-linejoin="round">
+          <!-- Estrutura lateral esquerda do pórtico -->
+          <polygon points="43,138 56,106 95,96 84,135 84,180 57,175 43,164" fill="#F1F5F9" />
+          <line x1="43" y1="138" x2="57" y2="175" />
+          <line x1="56" y1="106" x2="57" y2="175" />
+
+          <!-- Porta de Madeira Marrom -->
+          <polygon points="62,109 82,107 82,179 62,175" fill="#B45309" stroke="#78350F" stroke-width="1.8" />
+          <!-- Detalhes das tábuas da porta -->
+          <line x1="69" y1="108" x2="69" y2="176" stroke="#78350F" stroke-width="1.2" />
+          <line x1="76" y1="108" x2="76" y2="177" stroke="#78350F" stroke-width="1.2" />
+          <line x1="62" y1="130" x2="82" y2="130" stroke="#78350F" stroke-width="1.2" />
+          <line x1="62" y1="153" x2="82" y2="154" stroke="#78350F" stroke-width="1.2" />
+          <!-- Maçaneta preta -->
+          <circle cx="66" cy="143" r="1.8" fill="#0F172A" stroke="none" />
+          <line x1="66" y1="143" x2="71" y2="143" stroke="#0F172A" stroke-width="1.8" />
+        </g>
+
+        <!-- Barra verde de base -->
+        <rect x="75" y="185" width="76" height="6" rx="2" fill="#15803D" />
+
+        <!-- Texto Vertical "MATEMÁTICA" à direita -->
+        <g transform="translate(193, 120) rotate(90)">
+          <text
+            x="0"
+            y="0"
+            text-anchor="middle"
+            dominant-baseline="central"
+            font-family="Inter, Arial Black, sans-serif"
+            font-weight="900"
+            font-size="25"
+            letter-spacing="1.2"
+            fill="#15803D"
+          >
+            MATEMÁTICA
+          </text>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Fundo animado de malha geométrica -->
+  <canvas id="bg-grid-canvas"></canvas>
+
+  <!-- Cabeçalho Institucional -->
+  <header class="relative z-10 w-full border-b border-emerald-500/30 bg-slate-900/90 backdrop-blur-md px-3 py-2 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Marca Esquerda: IFPA Campus Santarém -->
+      <div class="flex items-center gap-2.5">
+        <div class="logo-badge h-12 sm:h-14 px-1.5" title="Instituto Federal do Pará - Campus Santarém">
+          <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="Logo IFPA Campus Santarém">
+            <use href="#brand-ifpa-stm"></use>
+          </svg>
+        </div>
+        <div class="hidden md:block">
+          <p class="text-xs font-bold uppercase tracking-wider text-emerald-400">Instituto Federal do Pará</p>
+          <p class="text-[11px] text-slate-300">Campus Santarém • Ensino Médio</p>
+        </div>
+      </div>
+
+      <!-- Título Central -->
+      <div class="flex items-center gap-2 text-center">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+        <h1 class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-300 via-white to-emerald-400 bg-clip-text text-transparent">
+          GeoDomo: Geometria Plana
+        </h1>
+      </div>
+
+      <!-- Marca Direita: Clube de Matemática + Som -->
+      <div class="flex items-center gap-2.5">
+        <button
+          id="btn-sound-toggle"
+          onclick="toggleSound()"
+          title="Ativar/Desativar Efeitos Sonoros"
+          class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-emerald-400 transition cursor-pointer"
+        >
+          <span id="sound-icon" class="text-base">🔊</span>
+        </button>
+
+        <div class="logo-badge h-12 sm:h-14 rounded-full p-1" title="Clube de Matemática - IFPA Santarém">
+          <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Logo Clube de Matemática">
+            <use href="#brand-clube-mat"></use>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5">
+    <!-- =========================================================
+         TELA 1: INÍCIO / MISSÃO DO ARQUITETO GEOMÉTRICO
+         ========================================================= -->
+    <section id="screen-start" class="w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-8 text-center">
+      <!-- Selos Institucionais em Destaque -->
+      <div class="flex flex-wrap items-center justify-center gap-5 sm:gap-9 mb-5">
+        <div class="logo-badge h-28 sm:h-32 px-2.5 animate-float">
+          <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="Instituto Federal do Pará - Campus Santarém">
+            <use href="#brand-ifpa-stm"></use>
+          </svg>
+        </div>
+
+        <div class="h-16 w-[2px] bg-gradient-to-b from-transparent via-emerald-500 to-transparent hidden sm:block"></div>
+
+        <div class="logo-badge h-28 sm:h-32 rounded-full p-1.5 animate-float" style="animation-delay: 0.6s;">
+          <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Clube de Matemática">
+            <use href="#brand-clube-mat"></use>
+          </svg>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-300 text-xs font-semibold mb-3">
+        <span>🏛️ Projeto Educativo • Clube de Matemática — IFPA Santarém</span>
+      </div>
+
+      <h2 class="text-2xl sm:text-4xl font-black text-white tracking-tight mb-3">
+        Construa e Energize o <span class="text-emerald-400">GeoDomo</span>!
+      </h2>
+
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+        Você foi convocado como <strong>Arquiteto Geométrico</strong> do Clube de Matemática. Resolva os desafios de
+        <strong>Geometria Plana do Ensino Médio</strong> para ativar os <strong>5 módulos estruturais</strong> do nosso
+        Domo Geodésico!
+      </p>
+
+      <!-- Cards dos 5 Módulos -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6 text-left">
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Módulo 1</span>
+          <span class="text-xs text-slate-200 font-semibold">Triângulos & Pitágoras</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Módulo 2</span>
+          <span class="text-xs text-slate-200 font-semibold">Tales & Semelhança</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Módulo 3</span>
+          <span class="text-xs text-slate-200 font-semibold">Polígonos & Ângulos</span>
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Módulo 4</span>
+          <span class="text-xs text-slate-200 font-semibold">Áreas Compostas</span>
+        </div>
+        <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-slate-900/80 border border-slate-700/80">
+          <span class="text-xs font-bold text-emerald-400 block">Módulo 5</span>
+          <span class="text-xs text-slate-200 font-semibold">Círculo & Setores</span>
+        </div>
+      </div>
+
+      <!-- Nome do Jogador + Botão Iniciar -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-lg mx-auto">
+        <input
+          id="player-name-input"
+          type="text"
+          maxlength="28"
+          placeholder="Seu nome ou dupla (opcional)"
+          class="w-full sm:w-64 px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-600 text-white placeholder-slate-400 text-sm focus:outline-none focus:border-emerald-400"
+        />
+        <button
+          onclick="startGame()"
+          class="btn-game pulse-ifpa w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-base tracking-wide cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>INICIAR CONSTRUÇÃO</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 2: ÁREA PRINCIPAL DO JOGO
+         ========================================================= -->
+    <section id="screen-game" class="hidden w-full max-w-7xl flex flex-col gap-3">
+      <!-- Barra Superior de Status (HUD) -->
+      <div class="glass-panel rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Fase e Progresso -->
+        <div class="flex items-center gap-3">
+          <span id="hud-phase-badge" class="px-3 py-1 rounded-xl bg-emerald-600/30 border border-emerald-400/50 text-emerald-300 font-extrabold text-xs sm:text-sm">
+            FASE 1 / 5
+          </span>
+          <span id="hud-topic-name" class="text-xs sm:text-sm font-bold text-white">
+            Triângulos e Teorema de Pitágoras
+          </span>
+        </div>
+
+        <!-- Métricas Centrais: Vidas, Combo, Cronômetro, Pontos -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <!-- Vidas -->
+          <div class="flex items-center gap-1" title="Escudos de Integridade Estrutural">
+            <span class="text-xs text-slate-400 mr-1 hidden sm:inline">Escudos:</span>
+            <span id="hud-lives" class="text-base sm:text-lg tracking-widest">🛡️🛡️🛡️</span>
+          </div>
+
+          <!-- Combo -->
+          <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-amber-500/40 flex items-center gap-1.5">
+            <span class="text-amber-400 text-xs font-bold">COMBO</span>
+            <span id="hud-combo" class="font-mono-math text-sm font-extrabold text-amber-300">x1</span>
+          </div>
+
+          <!-- Tempo -->
+          <div class="px-2.5 py-1 rounded-xl bg-slate-900/90 border border-sky-500/40 flex items-center gap-1.5">
+            <span class="text-sky-400 text-xs">⏱️</span>
+            <span id="hud-timer" class="font-mono-math text-sm font-bold text-sky-300">00:00</span>
+          </div>
+
+          <!-- Pontuação -->
+          <div class="px-3 py-1 rounded-xl bg-emerald-950/90 border border-emerald-500/50 flex items-center gap-1.5">
+            <span class="text-emerald-400 text-xs font-bold">PTS</span>
+            <span id="hud-score" class="font-mono-math text-sm sm:text-base font-black text-emerald-300">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grade Principal: Esquerda (Canvas Geométrico + Mini GeoDomo) | Direita (Enunciado e Alternativas) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <!-- Coluna Esquerda: Visualizador Geométrico + Progresso do Domo -->
+        <div class="lg:col-span-7 flex flex-col gap-3">
+          <!-- Canvas Principal da Figura Geométrica -->
+          <div id="geometry-canvas-wrapper" class="glass-panel rounded-3xl p-3 flex flex-col relative">
+            <div class="flex items-center justify-between px-2 pb-2">
+              <span class="text-xs font-semibold text-emerald-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Planta Técnica Interativa (Escala Esquemática)
+              </span>
+              <button
+                id="btn-hint"
+                onclick="activateHint()"
+                class="btn-game px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>💡 Dica Geométrica</span>
+                <span class="text-[10px] opacity-80">(-40 pts)</span>
+              </button>
+            </div>
+
+            <div class="relative w-full h-64 sm:h-80 md:h-[340px] rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+              <canvas id="geometry-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Painel Inferior: Construção do GeoDomo em Tempo Real -->
+          <div class="glass-panel rounded-2xl p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-24 h-16 sm:w-28 sm:h-20 rounded-xl bg-slate-950/90 border border-emerald-500/30 overflow-hidden shrink-0">
+                <canvas id="dome-mini-canvas" class="w-full h-full block"></canvas>
+              </div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-extrabold text-emerald-300 uppercase tracking-wide">
+                  Progresso do Domo Geodésico
+                </h3>
+                <p id="dome-status-text" class="text-xs text-slate-300 mt-0.5">
+                  0 de 5 setores estruturais energizados.
+                </p>
+                <div class="flex gap-1.5 mt-2" id="dome-steps-dots">
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                  <span class="w-6 h-2 rounded-full bg-slate-700"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Selo discreto do Clube -->
+            <div class="hidden sm:flex items-center gap-2 pr-2 opacity-90">
+              <span class="text-[11px] text-slate-400 text-right leading-tight">
+                Clube de Matemática<br />
+                <strong class="text-emerald-400">IFPA Santarém</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Desafio, Alternativas e Feedback -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <!-- Tag da Questão -->
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span id="question-tag" class="px-2.5 py-1 rounded-lg bg-red-600/20 border border-red-500/40 text-red-300 text-xs font-bold">
+                Desafio Estrutural #1
+              </span>
+              <span id="question-formula-badge" class="font-mono-math text-xs text-slate-400">
+                Geometria Plana • EM
+              </span>
+            </div>
+
+            <!-- Enunciado -->
+            <p id="question-text" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium mb-4">
+              Carregando desafio geométrico...
+            </p>
+
+            <!-- Dica textual exibida quando ativada -->
+            <div id="hint-box" class="hidden mb-4 p-3 rounded-2xl bg-amber-950/60 border border-amber-400/50 text-amber-200 text-xs leading-relaxed">
+              <strong class="text-amber-300">💡 Traçado Auxiliar Ativado:</strong>
+              <span id="hint-text"></span>
+            </div>
+
+            <!-- Alternativas (A, B, C, D) -->
+            <div id="options-container" class="flex flex-col gap-2.5">
+              <!-- Botões gerados dinamicamente -->
+            </div>
+          </div>
+
+          <!-- Caixa de Feedback Educativo & Botão Próxima Fase -->
+          <div id="feedback-panel" class="hidden mt-4 pt-3 border-t border-slate-700/80">
+            <div id="feedback-box" class="p-3 rounded-2xl text-xs sm:text-sm leading-relaxed mb-3">
+              <!-- Conteúdo do feedback -->
+            </div>
+            <button
+              id="btn-next-phase"
+              onclick="nextPhase()"
+              class="btn-game w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-sm sm:text-base tracking-wide cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span>AVANÇAR PARA PRÓXIMO MÓDULO</span>
+              <span>➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 3: RESULTADOS FINAIS / CERTIFICADO DO CLUBE
+         ========================================================= -->
+    <section id="screen-result" class="hidden w-full max-w-4xl glass-panel rounded-3xl p-5 sm:p-8 text-center relative overflow-hidden">
+      <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+      <div class="relative z-10">
+        <!-- Cabeçalho com Logos -->
+        <div class="flex items-center justify-center gap-5 sm:gap-8 mb-4">
+          <div class="logo-badge h-20 sm:h-24 px-2">
+            <svg viewBox="0 0 180 225" class="h-full w-auto" role="img" aria-label="IFPA Campus Santarém">
+              <use href="#brand-ifpa-stm"></use>
+            </svg>
+          </div>
+          <div class="logo-badge h-20 sm:h-24 rounded-full p-1.5">
+            <svg viewBox="0 0 240 240" class="h-full w-auto" role="img" aria-label="Clube de Matemática">
+              <use href="#brand-clube-mat"></use>
+            </svg>
+          </div>
+        </div>
+
+        <span id="result-status-pill" class="inline-block px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-extrabold uppercase tracking-wider mb-2">
+          Missão Concluída!
+        </span>
+
+        <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-white mb-1">
+          Parabéns, Arquiteto(a)!
+        </h2>
+        <p id="result-subtitle" class="text-sm text-slate-300 mb-5">
+          O Domo Geodésico do Clube de Matemática está totalmente energizado!
+        </p>
+
+        <!-- Visualização Final do Domo Completo + Medalha -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center mb-6">
+          <div class="md:col-span-5 h-48 rounded-2xl bg-slate-950/90 border border-emerald-500/40 overflow-hidden">
+            <canvas id="dome-final-canvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 gap-3 text-left">
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Pontuação Final</span>
+              <span id="res-score" class="font-mono-math text-2xl font-black text-emerald-400">0</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Condecoração</span>
+              <span id="res-medal" class="text-base sm:text-lg font-extrabold text-amber-300">🥇 Ouro</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Tempo Total</span>
+              <span id="res-time" class="font-mono-math text-lg font-bold text-sky-300">00:00</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700">
+              <span class="text-xs text-slate-400 block">Precisão Geométrica</span>
+              <span id="res-accuracy" class="font-mono-math text-lg font-bold text-white">5 / 5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Relatório por Tópico -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 mb-6 text-left">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 mb-3">
+            Diagnóstico por Módulo de Geometria Plana
+          </h3>
+          <div id="result-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <!-- Itens preenchidos via JS -->
+          </div>
+        </div>
+
+        <!-- Botão Jogar Novamente -->
+        <button
+          onclick="startGame()"
+          class="btn-game pulse-ifpa px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white font-extrabold text-base tracking-wide cursor-pointer inline-flex items-center gap-2"
+        >
+          <span>🔄 NOVO DESAFIO (NOVOS VALORES)</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé discreto -->
+  <footer class="relative z-10 text-center py-2 px-4 text-[11px] text-slate-400">
+    GeoDomo • Recurso Didático Interativo de Geometria Plana — IFPA Campus Santarém & Clube de Matemática
+  </footer>
+
+  <script>
+    /* ============================================================================
+       1. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API - SEM ARQUIVOS EXTERNOS)
+       ============================================================================ */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        initAudio();
+        playTone(523.25, 0.08, 'sine', 0.12);
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.15, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {
+        // Ignora bloqueios de autoplay caso existam
+      }
+    }
+
+    const sfx = {
+      click: () => playTone(440, 0.06, 'triangle', 0.1),
+      hint: () => {
+        playTone(587.33, 0.12, 'sine', 0.12, 0);
+        playTone(880, 0.18, 'sine', 0.12, 0.09);
+      },
+      correct: (combo) => {
+        const base = 523.25 + Math.min(combo, 5) * 40;
+        playTone(base, 0.14, 'triangle', 0.16, 0);
+        playTone(base * 1.25, 0.14, 'triangle', 0.16, 0.1);
+        playTone(base * 1.5, 0.28, 'sine', 0.18, 0.2);
+      },
+      wrong: () => {
+        playTone(220, 0.18, 'sawtooth', 0.14, 0);
+        playTone(175, 0.28, 'sawtooth', 0.14, 0.14);
+      },
+      victory: () => {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => playTone(n, 0.25, 'triangle', 0.16, i * 0.11));
+      }
+    };
+
+    /* ============================================================================
+       2. ANIMAÇÃO DE FUNDO (MALHA GEOMÉTRICA DINÂMICA)
+       ============================================================================ */
+    const bgCanvas = document.getElementById('bg-grid-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgNodes = [];
+
+    function resizeBgCanvas() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      bgNodes = [];
+      const count = Math.min(42, Math.floor((bgCanvas.width * bgCanvas.height) / 28000));
+      for (let i = 0; i < count; i++) {
+        bgNodes.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: Math.random() * 2 + 1.5
+        });
+      }
+    }
+
+    function animateBgGrid() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // Grade técnica sutil
+      bgCtx.strokeStyle = 'rgba(46, 158, 84, 0.06)';
+      bgCtx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < bgCanvas.width; x += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(x, 0);
+        bgCtx.lineTo(x, bgCanvas.height);
+        bgCtx.stroke();
+      }
+      for (let y = 0; y < bgCanvas.height; y += step) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(0, y);
+        bgCtx.lineTo(bgCanvas.width, y);
+        bgCtx.stroke();
+      }
+
+      // Triangulação dinâmica (efeito geodésico)
+      for (let i = 0; i < bgNodes.length; i++) {
+        const a = bgNodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > bgCanvas.width) a.vx *= -1;
+        if (a.y < 0 || a.y > bgCanvas.height) a.vy *= -1;
+
+        for (let j = i + 1; j < bgNodes.length; j++) {
+          const b = bgNodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 175) {
+            const alpha = (1 - dist / 175) * 0.22;
+            bgCtx.strokeStyle = `rgba(46, 158, 84, ${alpha})`;
+            bgCtx.beginPath();
+            bgCtx.moveTo(a.x, a.y);
+            bgCtx.lineTo(b.x, b.y);
+            bgCtx.stroke();
+          }
+        }
+
+        bgCtx.fillStyle = i % 7 === 0 ? 'rgba(201, 42, 42, 0.5)' : 'rgba(46, 158, 84, 0.45)';
+        bgCtx.beginPath();
+        bgCtx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+
+      requestAnimationFrame(animateBgGrid);
+    }
+
+    /* ============================================================================
+       3. GERADOR PARAMÉTRICO DE QUESTÕES (5 FASES DE GEOMETRIA PLANA - EM)
+       ============================================================================ */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generatePhases() {
+      // -------------------------------------------------------------------------
+      // FASE 1: Triângulos e Teorema de Pitágoras / Triângulo Isósceles
+      // -------------------------------------------------------------------------
+      const triples = [
+        { halfBase: 6, side: 10, height: 8 },
+        { halfBase: 5, side: 13, height: 12 },
+        { halfBase: 8, side: 17, height: 15 },
+        { halfBase: 9, side: 15, height: 12 },
+        { halfBase: 7, side: 25, height: 24 }
+      ];
+      const t1 = triples[Math.floor(Math.random() * triples.length)];
+      const fullBase = t1.halfBase * 2;
+
+      const phase1 = {
+        id: 1,
+        topic: 'Triângulos e Teorema de Pitágoras',
+        formulaTag: 'a² = b² + c²',
+        question: `Uma das treliças triangulares isósceles de sustentação da entrada do GeoDomo possui base total medindo ${fullBase} m e dois lados oblíquos congruentes medindo ${t1.side} m cada. Qual é a altura h dessa treliça em relação à base?`,
+        hint: `A altura relativa à base de um triângulo isósceles divide a base ao meio em dois segmentos de ${t1.halfBase} m, formando dois triângulos retângulos de hipotenusa ${t1.side} m.`,
+        explanation: `Ao traçar a altura h, dividimos a base ao meio (${fullBase} ÷ 2 = ${t1.halfBase} m). Aplicando Pitágoras: ${t1.side}² = h² + ${t1.halfBase}² ⇒ ${t1.side ** 2} = h² + ${t1.halfBase ** 2} ⇒ h² = ${t1.height ** 2} ⇒ h = ${t1.height} m.`,
+        correctAnswer: `${t1.height} m`,
+        options: shuffleArray([
+          `${t1.height} m`,
+          `${t1.height + 2} m`,
+          `${t1.side - t1.halfBase} m`,
+          `${Math.round(Math.sqrt(t1.side ** 2 + t1.halfBase ** 2))} m`
+        ]),
+        params: { fullBase, halfBase: t1.halfBase, side: t1.side, height: t1.height },
+        draw: (ctx, w, h, anim, showHint, showSol) => {
+          const cx = w * 0.5;
+          const bottomY = h * 0.80;
+          const topY = h * 0.22;
+          const halfW = Math.min(w * 0.34, 175);
+
+          const A = { x: cx - halfW, y: bottomY };
+          const B = { x: cx + halfW, y: bottomY };
+          const C = { x: cx, y: topY };
+          const M = { x: cx, y: bottomY };
+
+          // Preenchimento do triângulo
+          ctx.fillStyle = showSol ? 'rgba(46, 158, 84, 0.20)' : 'rgba(30, 41, 59, 0.65)';
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Contorno animado
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Marcas de congruência nos lados oblíquos
+          drawTickMark(ctx, (A.x + C.x) / 2, (A.y + C.y) / 2, Math.atan2(C.y - A.y, C.x - A.x));
+          drawTickMark(ctx, (B.x + C.x) / 2, (B.y + C.y) / 2, Math.atan2(C.y - B.y, C.x - B.x));
+
+          // Linha da altura (tracejada ou destacada na dica/solução)
+          if (showHint || showSol || anim > 0.4) {
+            ctx.save();
+            ctx.setLineDash(showSol ? [] : [7, 5]);
+            ctx.strokeStyle = showSol ? '#fbbf24' : '#f59e0b';
+            ctx.lineWidth = showSol ? 3 : 2;
+            ctx.beginPath();
+            ctx.moveTo(C.x, C.y);
+            ctx.lineTo(M.x, M.y);
+            ctx.stroke();
+            ctx.restore();
+
+            // Ângulo reto (90°)
+            const sq = 12;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 1.8;
+            ctx.strokeRect(M.x, M.y - sq, sq, sq);
+          }
+
+          // Destaque do triângulo retângulo direito na solução
+          if (showSol) {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.22)';
+            ctx.beginPath();
+            ctx.moveTo(M.x, M.y);
+            ctx.lineTo(B.x, B.y);
+            ctx.lineTo(C.x, C.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Rótulos de medidas
+          drawLabel(ctx, `${t1.side} m`, (A.x + C.x) / 2 - 28, (A.y + C.y) / 2 - 6, '#e2e8f0');
+          drawLabel(ctx, `${t1.side} m`, (B.x + C.x) / 2 + 28, (B.y + C.y) / 2 - 6, '#e2e8f0');
+
+          if (showHint || showSol) {
+            drawLabel(ctx, `${t1.halfBase} m`, (A.x + M.x) / 2, bottomY + 20, '#93c5fd');
+            drawLabel(ctx, `${t1.halfBase} m`, (M.x + B.x) / 2, bottomY + 20, '#93c5fd');
+          } else {
+            drawLabel(ctx, `Base = ${fullBase} m`, cx, bottomY + 22, '#93c5fd');
+          }
+
+          drawLabel(
+            ctx,
+            showSol ? `h = ${t1.height} m` : 'h = ?',
+            cx + 28,
+            (C.y + M.y) / 2,
+            showSol ? '#4ade80' : '#fbbf24'
+          );
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 2: Semelhança de Triângulos e Teorema de Tales
+      // -------------------------------------------------------------------------
+      const simCases = [
+        { topSeg: 4, botSeg: 6, smallBase: 6, bigBase: 15 },
+        { topSeg: 6, botSeg: 3, smallBase: 8, bigBase: 12 },
+        { topSeg: 5, botSeg: 10, smallBase: 4, bigBase: 12 },
+        { topSeg: 8, botSeg: 4, smallBase: 10, bigBase: 15 }
+      ];
+      const s2 = simCases[Math.floor(Math.random() * simCases.length)];
+      const totalSide = s2.topSeg + s2.botSeg;
+
+      const phase2 = {
+        id: 2,
+        topic: 'Semelhança de Triângulos e Tales',
+        formulaTag: 'ΔADE ~ ΔABC',
+        question: `Na estrutura lateral do GeoDomo, uma viga horizontal DE é paralela à base BC (DE // BC). Sabendo que AD = ${s2.topSeg} m, DB = ${s2.botSeg} m e a viga DE mede ${s2.smallBase} m, determine o comprimento total da base BC.`,
+        hint: `Como DE // BC, o triângulo menor ΔADE é semelhante ao triângulo maior ΔABC. Atenção: o lado total AB mede AD + DB = ${s2.topSeg} + ${s2.botSeg} = ${totalSide} m!`,
+        explanation: `Pela semelhança ΔADE ~ ΔABC: AD / AB = DE / BC ⇒ ${s2.topSeg} / (${s2.topSeg} + ${s2.botSeg}) = ${s2.smallBase} / BC ⇒ ${s2.topSeg} / ${totalSide} = ${s2.smallBase} / BC ⇒ BC = (${totalSide} × ${s2.smallBase}) / ${s2.topSeg} = ${s2.bigBase} m.`,
+        correctAnswer: `${s2.bigBase} m`,
+        options: shuffleArray([
+          `${s2.bigBase} m`,
+          `${Math.round((s2.botSeg * s2.smallBase) / s2.topSeg)} m`,
+          `${s2.smallBase + s2.botSeg} m`,
+          `${s2.bigBase + 3} m`
+        ]),
+        draw: (ctx, w, h, anim, showHint, showSol) => {
+          const cx = w * 0.5;
+          const A = { x: cx, y: h * 0.16 };
+          const B = { x: cx - Math.min(w * 0.34, 175), y: h * 0.82 };
+          const C = { x: cx + Math.min(w * 0.34, 175), y: h * 0.82 };
+
+          const ratio = s2.topSeg / totalSide;
+          const D = { x: A.x + (B.x - A.x) * ratio, y: A.y + (B.y - A.y) * ratio };
+          const E = { x: A.x + (C.x - A.x) * ratio, y: A.y + (C.y - A.y) * ratio };
+
+          // Triângulo maior
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.6)';
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Triângulo menor destacado na dica/solução
+          if (showHint || showSol) {
+            ctx.fillStyle = 'rgba(46, 158, 84, 0.25)';
+            ctx.beginPath();
+            ctx.moveTo(A.x, A.y);
+            ctx.lineTo(D.x, D.y);
+            ctx.lineTo(E.x, E.y);
+            ctx.closePath();
+            ctx.fill();
+          }
+
+          // Contornos
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Segmento paralelo DE
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(D.x, D.y);
+          ctx.lineTo(E.x, E.y);
+          ctx.stroke();
+
+          // Vértices
+          [
+            { p: A, l: 'A', dx: 0, dy: -14 },
+            { p: B, l: 'B', dx: -16, dy: 8 },
+            { p: C, l: 'C', dx: 16, dy: 8 },
+            { p: D, l: 'D', dx: -18, dy: 0 },
+            { p: E, l: 'E', dx: 18, dy: 0 }
+          ].forEach((v) => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(v.p.x, v.p.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            drawLabel(ctx, v.l, v.p.x + v.dx, v.p.y + v.dy, '#94a3b8', 12);
+          });
+
+          // Medidas
+          drawLabel(ctx, `${s2.topSeg} m`, (A.x + D.x) / 2 - 26, (A.y + D.y) / 2, '#fde047');
+          drawLabel(ctx, `${s2.botSeg} m`, (D.x + B.x) / 2 - 28, (D.y + B.y) / 2, '#fde047');
+          drawLabel(ctx, `DE = ${s2.smallBase} m`, cx, D.y - 12, '#38bdf8');
+          drawLabel(
+            ctx,
+            showSol ? `BC = ${s2.bigBase} m` : 'BC = x ?',
+            cx,
+            B.y + 22,
+            showSol ? '#4ade80' : '#fbbf24'
+          );
+
+          if (showHint || showSol) {
+            drawLabel(ctx, `AB = ${totalSide} m`, (A.x + B.x) / 2 - 68, (A.y + B.y) / 2 + 12, '#34d399', 12);
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 3: Polígonos Regulares e Ângulos / Apótema
+      // -------------------------------------------------------------------------
+      const polyCases = [
+        {
+          n: 6,
+          name: 'hexágono regular',
+          question:
+            'A cúpula zenital no topo do GeoDomo tem o formato de um hexágono regular. Para usinar as conexões metálicas dos vértices, qual é a medida de cada ângulo interno (aᵢ) desse hexágono?',
+          hint: 'Use a fórmula da soma dos ângulos internos Sᵢ = (n - 2) · 180°, com n = 6, e divida o resultado por 6.',
+          explanation:
+            'Para um hexágono (n = 6): Sᵢ = (6 - 2) · 180° = 4 · 180° = 720°. Como o polígono é regular, cada ângulo interno mede aᵢ = 720° ÷ 6 = 120°.',
+          correct: '120°',
+          options: ['120°', '108°', '135°', '60°']
+        },
+        {
+          n: 5,
+          name: 'pentágono regular',
+          question:
+            'Um dos painéis geodésicos centrais do domo é formado por um pentágono regular. Qual é a medida de cada ângulo interno (aᵢ) desse painel pentagonal?',
+          hint: 'Em um pentágono (n = 5), a soma dos ângulos internos é Sᵢ = (5 - 2) · 180° = 540°. Basta dividir por 5!',
+          explanation:
+            'Para um pentágono regular (n = 5): Sᵢ = (5 - 2) · 180° = 540°. Dividindo igualmente pelos 5 vértices: aᵢ = 540° ÷ 5 = 108°.',
+          correct: '108°',
+          options: ['108°', '120°', '72°', '135°']
+        },
+        {
+          n: 8,
+          name: 'octógono regular',
+          question:
+            'O anel de ancoragem da base do GeoDomo possui o formato de um octógono regular. Qual é a medida de cada ângulo interno (aᵢ) desse anel?',
+          hint: 'Você também pode calcular o ângulo externo aₑ = 360° ÷ 8 = 45° e lembrar que aᵢ + aₑ = 180°!',
+          explanation:
+            'Para o octógono regular (n = 8): aₑ = 360° ÷ 8 = 45°. Como o ângulo interno é suplementar ao externo: aᵢ = 180° - 45° = 135°.',
+          correct: '135°',
+          options: ['135°', '120°', '140°', '108°']
+        }
+      ];
+      const p3 = polyCases[Math.floor(Math.random() * polyCases.length)];
+
+      const phase3 = {
+        id: 3,
+        topic: 'Polígonos Regulares e Ângulos',
+        formulaTag: 'Sᵢ = (n - 2) · 180°',
+        question: p3.question,
+        hint: p3.hint,
+        explanation: p3.explanation,
+        correctAnswer: p3.correct,
+        options: shuffleArray(p3.options),
+        draw: (ctx, w, h, anim, showHint, showSol) => {
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+          const R = Math.min(w, h) * 0.34;
+          const n = p3.n;
+          const pts = [];
+
+          for (let i = 0; i < n; i++) {
+            const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+            pts.push({
+              x: cx + R * Math.cos(angle),
+              y: cy + R * Math.sin(angle)
+            });
+          }
+
+          // Preenchimento do polígono
+          ctx.fillStyle = showSol ? 'rgba(46, 158, 84, 0.24)' : 'rgba(30, 41, 59, 0.7)';
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.fill();
+
+          // Triangulação a partir de um vértice na dica/solução
+          if (showHint || showSol) {
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2;
+            for (let i = 2; i < n - 1; i++) {
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              ctx.lineTo(pts[i].x, pts[i].y);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          // Contorno do polígono
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.closePath();
+          ctx.stroke();
+
+          // Destaque do ângulo interno no vértice inferior esquerdo
+          const idxV = Math.floor(n / 2);
+          const vCurr = pts[idxV];
+          const vPrev = pts[(idxV - 1 + n) % n];
+          const vNext = pts[(idxV + 1) % n];
+
+          const ang1 = Math.atan2(vPrev.y - vCurr.y, vPrev.x - vCurr.x);
+          const ang2 = Math.atan2(vNext.y - vCurr.y, vNext.x - vCurr.x);
+
+          ctx.fillStyle = showSol ? 'rgba(74, 222, 128, 0.45)' : 'rgba(251, 191, 36, 0.4)';
+          ctx.beginPath();
+          ctx.moveTo(vCurr.x, vCurr.y);
+          ctx.arc(vCurr.x, vCurr.y, 28, ang1, ang2, false);
+          ctx.closePath();
+          ctx.fill();
+
+          // Vértices
+          pts.forEach((p) => {
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          drawLabel(ctx, `n = ${n} lados`, cx, cy - 8, '#cbd5e1', 13);
+          if (showHint || showSol) {
+            drawLabel(ctx, `${n - 2} triângulos`, cx, cy + 14, '#fbbf24', 12);
+          }
+          drawLabel(
+            ctx,
+            showSol ? `aᵢ = ${p3.correct}` : 'aᵢ = ?',
+            vCurr.x + 12,
+            vCurr.y - 36,
+            showSol ? '#4ade80' : '#fbbf24'
+          );
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 4: Áreas de Figuras Planas (Trapézio e Área Sombreada)
+      // -------------------------------------------------------------------------
+      const areaCases = [
+        { B: 14, b: 8, h: 6 },
+        { B: 16, b: 10, h: 5 },
+        { B: 12, b: 6, h: 8 },
+        { B: 18, b: 10, h: 7 }
+      ];
+      const a4 = areaCases[Math.floor(Math.random() * areaCases.length)];
+      const trapArea = ((a4.B + a4.b) * a4.h) / 2;
+
+      const phase4 = {
+        id: 4,
+        topic: 'Áreas de Figuras Planas',
+        formulaTag: 'A = (B + b) · h / 2',
+        question: `Cada módulo lateral da fachada do GeoDomo será revestido por uma placa translúcida em formato de trapézio isósceles com base maior B = ${a4.B} m, base menor b = ${a4.b} m e altura h = ${a4.h} m. Qual é a área total dessa placa?`,
+        hint: `A área do trapézio é dada pela média aritmética das bases multiplicada pela altura: A = [(${a4.B} + ${a4.b}) × ${a4.h}] ÷ 2.`,
+        explanation: `Substituindo na fórmula da área do trapézio: A = [(${a4.B} + ${a4.b}) · ${a4.h}] / 2 = (${a4.B + a4.b} · ${a4.h}) / 2 = ${(a4.B + a4.b) * a4.h} / 2 = ${trapArea} m².`,
+        correctAnswer: `${trapArea} m²`,
+        options: shuffleArray([
+          `${trapArea} m²`,
+          `${(a4.B + a4.b) * a4.h} m²`,
+          `${a4.B * a4.h} m²`,
+          `${trapArea + 12} m²`
+        ]),
+        draw: (ctx, w, h, anim, showHint, showSol) => {
+          const cx = w * 0.5;
+          const topY = h * 0.26;
+          const botY = h * 0.76;
+          const bigHalf = Math.min(w * 0.36, 185);
+          const smallHalf = bigHalf * (a4.b / a4.B);
+
+          const A = { x: cx - bigHalf, y: botY };
+          const B = { x: cx + bigHalf, y: botY };
+          const C = { x: cx + smallHalf, y: topY };
+          const D = { x: cx - smallHalf, y: topY };
+
+          // Preenchimento do trapézio
+          ctx.fillStyle = showSol ? 'rgba(46, 158, 84, 0.34)' : 'rgba(56, 189, 248, 0.16)';
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.lineTo(D.x, D.y);
+          ctx.closePath();
+          ctx.fill();
+
+          // Contorno
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(A.x, A.y);
+          ctx.lineTo(B.x, B.y);
+          ctx.lineTo(C.x, C.y);
+          ctx.lineTo(D.x, D.y);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Linha da altura
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(D.x, D.y);
+          ctx.lineTo(D.x, botY);
+          ctx.stroke();
+          ctx.restore();
+
+          // Ângulo reto
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(D.x, botY - 11, 11, 11);
+
+          // Rótulos
+          drawLabel(ctx, `b = ${a4.b} m`, cx, topY - 14, '#93c5fd');
+          drawLabel(ctx, `B = ${a4.B} m`, cx, botY + 20, '#93c5fd');
+          drawLabel(ctx, `h = ${a4.h} m`, D.x + 34, (topY + botY) / 2, '#fbbf24');
+
+          if (showSol) {
+            drawLabel(ctx, `Área = ${trapArea} m²`, cx + 22, (topY + botY) / 2 - 14, '#4ade80', 15);
+          } else if (showHint) {
+            drawLabel(ctx, `A = (B + b)·h / 2`, cx + 26, (topY + botY) / 2 - 14, '#fde047', 12);
+          }
+        }
+      };
+
+      // -------------------------------------------------------------------------
+      // FASE 5: Circunferência e Área de Setor Circular
+      // -------------------------------------------------------------------------
+      const sectorCases = [
+        { R: 6, deg: 60, num: 6, den: 1 },   // 36 * 60 / 360 = 6π
+        { R: 6, deg: 90, num: 9, den: 1 },   // 36 * 90 / 360 = 9π
+        { R: 8, deg: 90, num: 16, den: 1 },  // 64 * 90 / 360 = 16π
+        { R: 6, deg: 120, num: 12, den: 1 }, // 36 * 120 / 360 = 12π
+        { R: 10, deg: 72, num: 20, den: 1 }  // 100 * 72 / 360 = 20π
+      ];
+      const c5 = sectorCases[Math.floor(Math.random() * sectorCases.length)];
+      const frac = 360 / c5.deg;
+
+      const phase5 = {
+        id: 5,
+        topic: 'Circunferência e Setor Circular',
+        formulaTag: 'A_setor = (α / 360°) · πR²',
+        question: `A projeção circular da base do GeoDomo tem raio R = ${c5.R} m. Para instalar o piso térmico do setor de entrada, que corresponde a um ângulo central de ${c5.deg}°, qual deve ser a área desse setor circular (em função de π)?`,
+        hint: `Um ângulo central de ${c5.deg}° representa 1/${frac} da circunferência completa (360° ÷ ${c5.deg}° = ${frac}). Calcule a área total π·R² e divida por ${frac}!`,
+        explanation: `Área total do círculo: A_total = π · ${c5.R}² = ${c5.R ** 2}π m². Como ${c5.deg}° / 360° = 1/${frac}, a área do setor é: A_setor = ${c5.R ** 2}π ÷ ${frac} = ${c5.num}π m².`,
+        correctAnswer: `${c5.num}π m²`,
+        options: shuffleArray([
+          `${c5.num}π m²`,
+          `${c5.R ** 2}π m²`,
+          `${c5.num * 2}π m²`,
+          `${Math.max(2, c5.num - 3)}π m²`
+        ]),
+        draw: (ctx, w, h, anim, showHint, showSol) => {
+          const cx = w * 0.5;
+          const cy = h * 0.52;
+          const radiusPx = Math.min(w, h) * 0.35;
+          const rad = (c5.deg * Math.PI) / 180;
+          const startAng = -rad / 2;
+          const endAng = rad / 2;
+
+          // Círculo completo tracejado
+          ctx.save();
+          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Setor circular destacado
+          ctx.fillStyle = showSol ? 'rgba(46, 158, 84, 0.42)' : 'rgba(201, 42, 42, 0.30)';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radiusPx, startAng, endAng);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = showSol ? '#4ade80' : '#f87171';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radiusPx, startAng, endAng);
+          ctx.closePath();
+          ctx.stroke();
+
+          // Arco do ângulo central
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 32, startAng, endAng);
+          ctx.stroke();
+
+          // Ponto central O
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawLabel(ctx, 'O', cx - 14, cy + 4, '#cbd5e1', 12);
+          drawLabel(ctx, `${c5.deg}°`, cx + 52, cy + 4, '#fbbf24', 13);
+          drawLabel(
+            ctx,
+            `R = ${c5.R} m`,
+            cx + radiusPx * 0.52 * Math.cos(startAng) - 10,
+            cy + radiusPx * 0.52 * Math.sin(startAng) - 14,
+            '#93c5fd',
+            13
+          );
+
+          if (showSol) {
+            drawLabel(ctx, `A_setor = ${c5.num}π m²`, cx, cy + radiusPx + 22, '#4ade80', 14);
+          } else if (showHint) {
+            drawLabel(ctx, `Fração = ${c5.deg}° / 360° = 1/${frac}`, cx, cy + radiusPx + 22, '#fde047', 12);
+          }
+        }
+      };
+
+      return [phase1, phase2, phase3, phase4, phase5];
+    }
+
+    /* ============================================================================
+       4. FUNÇÕES AUXILIARES DE DESENHO NO CANVAS
+       ============================================================================ */
+    function drawLabel(ctx, text, x, y, color = '#f8fafc', fontSize = 13) {
+      ctx.save();
+      ctx.font = `700 ${fontSize}px 'JetBrains Mono', monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const metrics = ctx.measureText(text);
+      const padX = 6;
+      const boxW = metrics.width + padX * 2;
+      const boxH = fontSize + 8;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(x - boxW / 2, y - boxH / 2, boxW, boxH, 6);
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawTickMark(ctx, x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle + Math.PI / 2);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(6, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* ============================================================================
+       5. RENDERIZAÇÃO DO DOMO GEODÉSICO (MINI E FINAL)
+       ============================================================================ */
+    function renderGeodesicDome(canvas, energizedCount, pulseTime = 0) {
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const baseY = h * 0.84;
+      const rx = Math.min(w * 0.42, h * 0.65);
+      const ry = Math.min(h * 0.68, rx * 0.85);
+
+      // 5 setores estruturais do Domo (de esquerda para direita)
+      const sectors = [
+        [
+          { x: cx - rx, y: baseY },
+          { x: cx - rx * 0.6, y: baseY },
+          { x: cx - rx * 0.72, y: baseY - ry * 0.55 }
+        ],
+        [
+          { x: cx - rx * 0.6, y: baseY },
+          { x: cx - rx * 0.72, y: baseY - ry * 0.55 },
+          { x: cx - rx * 0.25, y: baseY - ry * 0.88 },
+          { x: cx - rx * 0.2, y: baseY }
+        ],
+        [
+          { x: cx - rx * 0.2, y: baseY },
+          { x: cx - rx * 0.25, y: baseY - ry * 0.88 },
+          { x: cx, y: baseY - ry },
+          { x: cx + rx * 0.25, y: baseY - ry * 0.88 },
+          { x: cx + rx * 0.2, y: baseY }
+        ],
+        [
+          { x: cx + rx * 0.2, y: baseY },
+          { x: cx + rx * 0.25, y: baseY - ry * 0.88 },
+          { x: cx + rx * 0.72, y: baseY - ry * 0.55 },
+          { x: cx + rx * 0.6, y: baseY }
+        ],
+        [
+          { x: cx + rx * 0.6, y: baseY },
+          { x: cx + rx * 0.72, y: baseY - ry * 0.55 },
+          { x: cx + rx, y: baseY }
+        ]
+      ];
+
+      sectors.forEach((poly, idx) => {
+        const active = idx < energizedCount;
+        const glow = active ? 0.35 + 0.15 * Math.sin(pulseTime * 3 + idx) : 0.08;
+
+        ctx.fillStyle = active ? `rgba(46, 158, 84, ${glow})` : 'rgba(51, 65, 85, 0.28)';
+        ctx.beginPath();
+        poly.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = active ? '#4ade80' : '#475569';
+        ctx.lineWidth = active ? 2 : 1.2;
+        ctx.stroke();
+
+        // Treliça interna do setor
+        if (poly.length >= 4) {
+          ctx.beginPath();
+          ctx.moveTo(poly[0].x, poly[0].y);
+          ctx.lineTo(poly[2].x, poly[2].y);
+          ctx.stroke();
+        }
+      });
+
+      // Cúpula lanternim no topo (referência à logo do Clube de Matemática)
+      const topActive = energizedCount >= 5;
+      ctx.fillStyle = topActive ? '#c92a2a' : '#334155';
+      ctx.fillRect(cx - rx * 0.14, baseY - ry - 6, rx * 0.28, 6);
+    }
+
+    /* ============================================================================
+       6. ESTADO E CONTROLADOR PRINCIPAL DO JOGO
+       ============================================================================ */
+    const state = {
+      playerName: 'Arquiteto(a)',
+      phases: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 1,
+      lives: 3,
+      energizedSectors: 0,
+      hintUsed: false,
+      answered: false,
+      secondsElapsed: 0,
+      questionStartTime: 0,
+      timerInterval: null,
+      resultsLog: [],
+      animFrameId: null
+    };
+
+    function showScreen(screenId) {
+      ['screen-start', 'screen-game', 'screen-result'].forEach((id) => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startGame() {
+      sfx.click();
+      const inputName = document.getElementById('player-name-input').value.trim();
+      state.playerName = inputName || 'Arquiteto(a) Geométrico(a)';
+      state.phases = generatePhases();
+      state.currentIndex = 0;
+      state.score = 0;
+      state.combo = 1;
+      state.lives = 3;
+      state.energizedSectors = 0;
+      state.secondsElapsed = 0;
+      state.resultsLog = [];
+
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.secondsElapsed++;
+        document.getElementById('hud-timer').textContent = formatTime(state.secondsElapsed);
+      }, 1000);
+
+      showScreen('screen-game');
+      loadCurrentPhase();
+      startRenderLoop();
+    }
+
+    function updateHUD() {
+      const phase = state.phases[state.currentIndex];
+      document.getElementById('hud-phase-badge').textContent = `FASE ${state.currentIndex + 1} / ${state.phases.length}`;
+      document.getElementById('hud-topic-name').textContent = phase.topic;
+      document.getElementById('hud-combo').textContent = `x${state.combo}`;
+      document.getElementById('hud-score').textContent = state.score;
+      document.getElementById('hud-timer').textContent = formatTime(state.secondsElapsed);
+
+      const shields = '🛡️'.repeat(Math.max(0, state.lives)) + '🖤'.repeat(Math.max(0, 3 - state.lives));
+      document.getElementById('hud-lives').textContent = shields;
+
+      // Atualiza barras de progresso do domo
+      document.getElementById('dome-status-text').textContent =
+        `${state.energizedSectors} de 5 setores estruturais energizados.`;
+      const dots = document.getElementById('dome-steps-dots').children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].className =
+          i < state.energizedSectors
+            ? 'w-6 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80]'
+            : 'w-6 h-2 rounded-full bg-slate-700';
+      }
+    }
+
+    function loadCurrentPhase() {
+      const phase = state.phases[state.currentIndex];
+      state.hintUsed = false;
+      state.answered = false;
+      state.questionStartTime = state.secondsElapsed;
+
+      updateHUD();
+
+      document.getElementById('question-tag').textContent = `Módulo #${phase.id}`;
+      document.getElementById('question-formula-badge').textContent = phase.formulaTag;
+      document.getElementById('question-text').textContent = phase.question;
+
+      // Reset dica e feedback
+      document.getElementById('hint-box').classList.add('hidden');
+      const btnHint = document.getElementById('btn-hint');
+      btnHint.disabled = false;
+      btnHint.classList.remove('opacity-50', 'cursor-not-allowed');
+
+      document.getElementById('feedback-panel').classList.add('hidden');
+
+      // Renderiza alternativas
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      phase.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className =
+          'option-btn w-full text-left px-4 py-3 rounded-2xl flex items-center gap-3 cursor-pointer text-sm sm:text-base font-semibold text-slate-100';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-600 flex items-center justify-center font-mono-math text-xs font-extrabold text-emerald-400 shrink-0">
+            ${letters[idx]}
+          </span>
+          <span class="font-mono-math">${opt}</span>
+        `;
+        btn.onclick = () => handleAnswer(opt, btn);
+        container.appendChild(btn);
+      });
+    }
+
+    function activateHint() {
+      if (state.hintUsed || state.answered) return;
+      sfx.hint();
+      state.hintUsed = true;
+      state.score = Math.max(0, state.score - 40);
+      updateHUD();
+
+      const phase = state.phases[state.currentIndex];
+      document.getElementById('hint-text').textContent = phase.hint;
+      document.getElementById('hint-box').classList.remove('hidden');
+
+      const btnHint = document.getElementById('btn-hint');
+      btnHint.disabled = true;
+      btnHint.classList.add('opacity-50', 'cursor-not-allowed');
+    }
+
+    function handleAnswer(selectedOption, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const phase = state.phases[state.currentIndex];
+      const isCorrect = selectedOption === phase.correctAnswer;
+      const allButtons = document.querySelectorAll('#options-container button');
+
+      allButtons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer');
+        const text = btn.querySelector('span:last-child').textContent;
+        if (text === phase.correctAnswer) {
+          btn.classList.add('correct');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedback-box');
+
+      if (isCorrect) {
+        const timeTaken = Math.max(1, state.secondsElapsed - state.questionStartTime);
+        const speedBonus = Math.max(20, 120 - timeTaken * 2);
+        const gained = (200 + speedBonus) * state.combo;
+
+        state.score += gained;
+        state.combo++;
+        state.energizedSectors++;
+        sfx.correct(state.combo);
+
+        state.resultsLog.push({
+          topic: phase.topic,
+          correct: true
+        });
+
+        feedbackBox.className =
+          'p-3.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/60 text-emerald-100 text-xs sm:text-sm leading-relaxed mb-3';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-emerald-300 mb-1">✅ Setor Energizado! (+${gained} pts)</div>
+          <p>${phase.explanation}</p>
+        `;
+      } else {
+        clickedBtn.classList.add('wrong');
+        state.combo = 1;
+        state.lives--;
+        sfx.wrong();
+
+        // Tremor visual no canvas
+        const wrapper = document.getElementById('geometry-canvas-wrapper');
+        wrapper.classList.remove('animate-shake');
+        void wrapper.offsetWidth;
+        wrapper.classList.add('animate-shake');
+
+        state.resultsLog.push({
+          topic: phase.topic,
+          correct: false
+        });
+
+        feedbackBox.className =
+          'p-3.5 rounded-2xl bg-red-950/80 border border-red-500/60 text-red-100 text-xs sm:text-sm leading-relaxed mb-3';
+        feedbackBox.innerHTML = `
+          <div class="font-extrabold text-red-300 mb-1">⚠️ Falha Estrutural! Resposta correta: ${phase.correctAnswer}</div>
+          <p>${phase.explanation}</p>
+        `;
+      }
+
+      updateHUD();
+
+      const nextBtn = document.getElementById('btn-next-phase');
+      if (state.lives <= 0) {
+        nextBtn.innerHTML = '<span>VER RELATÓRIO DA OBRA</span><span>📊</span>';
+      } else if (state.currentIndex === state.phases.length - 1) {
+        nextBtn.innerHTML = '<span>CONCLUIR GEODOMO</span><span>🏆</span>';
+      } else {
+        nextBtn.innerHTML = '<span>AVANÇAR PARA PRÓXIMO MÓDULO</span><span>➔</span>';
+      }
+
+      document.getElementById('feedback-panel').classList.remove('hidden');
+    }
+
+    function nextPhase() {
+      sfx.click();
+      if (state.lives <= 0 || state.currentIndex >= state.phases.length - 1) {
+        finishGame();
+        return;
+      }
+      state.currentIndex++;
+      loadCurrentPhase();
+    }
+
+    /* ============================================================================
+       7. LOOP DE RENDERIZAÇÃO DO CANVAS GEOMÉTRICO E MINI DOMO
+       ============================================================================ */
+    function startRenderLoop() {
+      if (state.animFrameId) cancelAnimationFrame(state.animFrameId);
+      const startTime = performance.now();
+
+      function loop(now) {
+        const t = (now - startTime) / 1000;
+        const geoCanvas = document.getElementById('geometry-canvas');
+        if (geoCanvas && !document.getElementById('screen-game').classList.contains('hidden')) {
+          const rect = geoCanvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            geoCanvas.width = rect.width * window.devicePixelRatio;
+            geoCanvas.height = rect.height * window.devicePixelRatio;
+            const ctx = geoCanvas.getContext('2d');
+            ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+            ctx.clearRect(0, 0, rect.width, rect.height);
+            const phase = state.phases[state.currentIndex];
+            if (phase) {
+              phase.draw(ctx, rect.width, rect.height, Math.min(1, t), state.hintUsed, state.answered);
+            }
+          }
+
+          renderGeodesicDome(document.getElementById('dome-mini-canvas'), state.energizedSectors, t);
+        }
+
+        if (!document.getElementById('screen-result').classList.contains('hidden')) {
+          renderGeodesicDome(document.getElementById('dome-final-canvas'), state.energizedSectors, t);
+        }
+
+        state.animFrameId = requestAnimationFrame(loop);
+      }
+
+      state.animFrameId = requestAnimationFrame(loop);
+    }
+
+    /* ============================================================================
+       8. TELA FINAL DE RESULTADOS E CONFETES
+       ============================================================================ */
+    function finishGame() {
+      clearInterval(state.timerInterval);
+      showScreen('screen-result');
+
+      const hits = state.resultsLog.filter((r) => r.correct).length;
+      const total = state.phases.length;
+
+      document.getElementById('res-score').textContent = state.score;
+      document.getElementById('res-time').textContent = formatTime(state.secondsElapsed);
+      document.getElementById('res-accuracy').textContent = `${hits} / ${total}`;
+
+      let medal = '🥉 Bronze Geométrico';
+      if (hits === 5 && state.score >= 1300) {
+        medal = '👑 Mestre do Clube de Matemática';
+      } else if (hits >= 4) {
+        medal = '🥇 Ouro Estrutural';
+      } else if (hits >= 3) {
+        medal = '🥈 Prata Geodésica';
+      }
+      document.getElementById('res-medal').textContent = medal;
+
+      if (state.lives <= 0) {
+        document.getElementById('result-status-pill').textContent = 'Escudos Esgotados — Revisão Recomendada';
+        document.getElementById('result-title').textContent = `Bom esforço, ${state.playerName}!`;
+        document.getElementById('result-subtitle').textContent =
+          'Analise os módulos abaixo e tente novamente para energizar 100% do GeoDomo.';
+      } else {
+        sfx.victory();
+        document.getElementById('result-status-pill').textContent = 'Construção Concluída com Sucesso!';
+        document.getElementById('result-title').textContent = `Parabéns, ${state.playerName}!`;
+        document.getElementById('result-subtitle').textContent =
+          `Você energizou ${state.energizedSectors} de 5 setores do Domo Geodésico do IFPA Santarém!`;
+        launchConfetti();
+      }
+
+      // Lista de desempenho por tópico
+      const breakdown = document.getElementById('result-breakdown');
+      breakdown.innerHTML = '';
+      state.resultsLog.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-xl border flex items-center justify-between ${
+          item.correct
+            ? 'bg-emerald-950/50 border-emerald-500/40 text-emerald-200'
+            : 'bg-red-950/50 border-red-500/40 text-red-200'
+        }`;
+        div.innerHTML = `
+          <span class="font-semibold">Módulo ${idx + 1}: ${item.topic}</span>
+          <span class="font-extrabold">${item.correct ? '✅ Ativado' : '❌ Falhou'}</span>
+        `;
+        breakdown.appendChild(div);
+      });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      const colors = ['#2e9e54', '#4ade80', '#c92a2a', '#fbbf24', '#ffffff'];
+      const pieces = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: Math.random() * 8 + 4,
+        h: Math.random() * 5 + 3,
+        vy: Math.random() * 2.2 + 1.2,
+        vx: (Math.random() - 0.5) * 1.4,
+        rot: Math.random() * Math.PI * 2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function drawConfetti() {
+        if (frames > 220) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 0.06;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        requestAnimationFrame(drawConfetti);
+      }
+      drawConfetti();
+    }
+
+    /* ============================================================================
+       9. INICIALIZAÇÃO
+       ============================================================================ */
+    window.addEventListener('resize', resizeBgCanvas);
+    window.onload = function () {
+      resizeBgCanvas();
+      animateBgGrid();
+    };
+  </script>
+</body>
+</html>
